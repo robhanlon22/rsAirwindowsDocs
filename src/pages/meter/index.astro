@@ -1,0 +1,130 @@
+---
+import assert from 'node:assert/strict';
+import { ArrowUpRight, BookOpen, ChevronRight, CodeXml, Download } from '@lucide/astro';
+import Manual from '../../layouts/Manual.astro';
+import Copy from '../../components/Copy.astro';
+import { product } from '../../lib/products';
+import '../../styles/effect.css';
+import Prose from '../../components/Prose.astro';
+import { guide } from '../../lib/guides';
+
+const { source, url } = product('meter');
+const { title, lead, body } = guide('meter', 'index');
+assert.equal(title, 'rsMeter');
+const sections = body.split(/\n\n(?=## |<h2 )/).map((source) => {
+  const [heading, ...paragraphs] = source.split('\n\n');
+  const match = heading.match(/^<h2 id="([\w-]+)">(.+)<\/h2>$/);
+  const title = match ? match[2] : heading.replace(/^## /, '');
+  const content = paragraphs.join('\n\n');
+  return { title, id: match?.[1], content };
+});
+---
+
+<Manual
+  edition="meter"
+  guide="meter/"
+  title="Stereo meter"
+  section="Manual"
+  description="Use rsMeter to read zero crossings, peaks and slew in a stereo mix. Learn how to compare the score, hold a sweep and check a WAV."
+>
+  <article class="effect">
+    <div class="crumbs">
+      <a href={product('suite').url()}>rsAirwindows</a>
+      <ChevronRight size={15} />
+      Stereo metering
+    </div>
+    <header class="effect-title">
+      <div>
+        <h1>
+          <span>rs</span>Meter
+        </h1>
+        <p set:html={lead} />
+      </div>
+      <a class="button" href={url('start/')}>
+        <Download size={17} /> Get started
+      </a>
+    </header>
+    <div class="detail">
+      <div class="reading">
+        {sections.map(({ title, id, content }) => (
+          <section id={id}>
+            <h2>{title}</h2>
+            <Prose edition="meter" source={content} />
+          </section>
+        ))}
+      </div>
+      <aside class="specs" aria-label="Plug-in details">
+        <section>
+          <h2>Plug-in details</h2>
+          <dl>
+            <div>
+              <dt>AUv2 / AUv3</dt>
+              <dd>Stereo</dd>
+            </div>
+            <div>
+              <dt>CLAP / VST3 / LV2</dt>
+              <dd>Stereo</dd>
+            </div>
+            <div class="identity">
+              <dt>CLAP ID</dt>
+              <dd>
+                <code>rsAirwindows.Meter</code>
+              </dd>
+            </div>
+            <div>
+              <dt>Reported latency</dt>
+              <dd>0 samples</dd>
+            </div>
+          </dl>
+        </section>
+        <section>
+          <h2>Build this plug-in</h2>
+          <Copy command="cargo xtask package" />
+          <a href={url('start/#build')}>Build and install guide</a>
+        </section>
+        <section>
+          <h2>Sources</h2>
+          <a class="resource" href="https://github.com/airwindows/Meter">
+            <BookOpen size={17} />
+            Airwindows Meter
+            <ArrowUpRight size={15} />
+          </a>
+          <a class="resource" href={source('meter/src/analyzer.rs')}>
+            <CodeXml size={17} />
+            Rust source
+            <ArrowUpRight size={15} />
+          </a>
+          <a class="resource" href={source('PORTING.md')}>
+            <BookOpen size={17} />
+            Porting notes
+            <ArrowUpRight size={15} />
+          </a>
+        </section>
+        <section>
+          <h2>VCV Rack 2</h2>
+          <a class="resource" href={url('rack/')}>
+            Patch the meter and control hold with CV <ChevronRight size={15} />
+          </a>
+        </section>
+        <section>
+          <h2>Standalone app</h2>
+          <a class="resource" href={url('start/#standalone')}>
+            Open a WAV or monitor input
+            <ChevronRight size={15} />
+          </a>
+        </section>
+      </aside>
+    </div>
+    <a class="return" href={product('suite').url()}>
+      Browse rsAirwindows plug-ins →
+    </a>
+  </article>
+</Manual>
+<style>
+  .effect-title .button {
+    flex-shrink: 0;
+  }
+  .reading :global(.params) {
+    margin-bottom: 16px;
+  }
+</style>

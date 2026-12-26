@@ -1,0 +1,6 @@
+/.cache/
+/build/
+/.astro/
+/dist/
+/node_modules/
+.DS_Store

@@ -1,0 +1,44 @@
+---
+import Downloads from './Downloads.astro';
+import PluginFolders from './PluginFolders.astro';
+import HostWidth from './HostWidth.astro';
+import Listening from './Listening.astro';
+import Prose from './Prose.astro';
+import { guide } from '../lib/guides';
+import type { Product } from '../lib/products';
+
+interface Props {
+  edition: Product;
+  page: 'start' | 'developers';
+}
+const { edition, page } = Astro.props;
+const { title, lead, body, after } = guide(edition, page);
+const command =
+  edition === 'suite'
+    ? 'cargo xtask package all --i686 rsPurestGain'
+    : 'cargo xtask package --i686';
+---
+
+<article class="guide">
+  <h1>{title}</h1>
+  <p class="lead" set:html={lead} />
+  <Prose edition={edition} source={body} />
+  {page === 'start' && (
+    <>
+      <Downloads edition={edition} />
+      <Prose edition={edition} source={after.downloads} />
+      <PluginFolders edition={edition}>
+        <Prose edition={edition} source={after.folders} />
+      </PluginFolders>
+      <Prose edition={edition} source={after['/folders']} />
+      <HostWidth edition={edition} command={command} />
+      <Prose edition={edition} source={after.i686} />
+      {edition !== 'meter' && (
+        <>
+          <Listening consolidated={edition === 'consolidated'} />
+          <Prose edition={edition} source={after.listening} />
+        </>
+      )}
+    </>
+  )}
+</article>

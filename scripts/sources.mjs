@@ -3,12 +3,7 @@ import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { names as products } from '../src/lib/products.ts';
-
-// Only these three release publishers supply inputs. The lock records the digest
-// of the numbered tarball, which includes the stamped Rust package versions.
-export { products };
-export const pins = JSON.parse(readFileSync(new URL('../sources.json', import.meta.url), 'utf8'));
+import { localPins, products, release, sourcePin } from './releases.mjs';
 
 function check(bytes, name, expected) {
   const digest = createHash('sha256').update(bytes).digest('hex');
@@ -37,16 +32,27 @@ export async function archive(key, { build, sha256 }) {
 
 export async function sources(env = process.env) {
   const roots = {};
+  const versions = {};
+  const pins = localPins();
+  if (env.CI) {
+    for (const key of Object.keys(products)) {
+      const variable = key.toUpperCase() + '_SOURCE';
+      assert(!env[variable], variable + ' is only for local previews');
+    }
+    assert(pins, 'CI requires sources.json from the release check');
+  }
   for (const key of Object.keys(products)) {
     const variable = key.toUpperCase() + '_SOURCE';
     const local = env[variable];
     if (local) {
-      assert(!env.CI, variable + ' is only for local previews');
+      versions[key] = 'local';
       roots[key] = resolve(local);
       console.log('Previewing', key, 'from', roots[key]);
       continue;
     }
-    const file = await archive(key, pins[key]);
+    const repo = products[key];
+    versions[key] = pins ? pins[key] : sourcePin(repo, await release(repo));
+    const file = await archive(key, versions[key]);
     // Rustdoc includes these path components in its generated Source links.
     // Keep them visible to the GitHub Pages uploader.
     const root = resolve('build/sources', key);
@@ -55,5 +61,5 @@ export async function sources(env = process.env) {
     execFileSync('tar', ['-xzf', file, '--strip-components', '1', '-C', root]);
     roots[key] = root;
   }
-  return roots;
+  return { roots, versions };
 }

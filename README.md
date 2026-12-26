@@ -27,8 +27,8 @@ npm run build
 npm run preview
 ```
 
-Open `/rsAirwindows/` at the address Astro prints. The build downloads
-the three numbered source archives in [sources.json](sources.json),
+Open `/rsAirwindows/` at the address Astro prints. By default, the build downloads
+each project’s latest numbered source archive,
 checks their SHA-256 digests, and stages the guides, editor images and
 presets. Cargo exports the catalog and builds the suite’s Rust reference.
 Astro renders the pages and Pagefind indexes them. The
@@ -102,23 +102,31 @@ steps. Meter’s `<!-- credits -->` supplies its own attribution.
 
 ## Update a product
 
-After the product publishes a source release, use an authenticated
-[GitHub CLI](https://cli.github.com/) to select it. For example, these
-commands select Meter build 123, verify all three release assets and
-build a preview.
+Publish a numbered source release in the product repository. The
+[manual workflow](.github/workflows/manual.yml) checks all three projects
+every ten minutes. It combines releases it finds together into one build.
+The [live source list](https://robhanlon22.github.io/rsAirwindows/sources.json)
+records each build number and the SHA-256 of its archive.
+
+### Reproduce a published build
+
+Check out the [manual release](https://github.com/robhanlon22/rsAirwindowsDocs/releases)
+tag and download its `sources.json` asset into the checkout root. For
+example, to use the latest release’s sources with your current templates,
+run these commands with an authenticated [GitHub CLI](https://cli.github.com/).
 
 ```sh
-npm run pin -- meter 123
+gh release download --repo robhanlon22/rsAirwindowsDocs --pattern sources.json
 npm run verify
 npm run build
 ```
 
-Use `suite` or `consolidated` for the other products. The
-[pin command](scripts/pin.mjs) verifies GitHub’s attestation before it
-writes the new build number and digest. Review the diff in
-`sources.json`. A one-product update should change just that entry.
-Commit the pins and open a pull request. Keep archives and generated
-pages out of Git.
+To test a particular product release, run `npm run pin -- meter 123`,
+then rebuild. Use `suite` or `consolidated` for the other products.
+The [pin command](scripts/pin.mjs) keeps the other selections, or picks
+their latest releases if there is no local file. It checks all three
+attestations before writing `sources.json`. Git ignores this file.
+Remove it to follow the latest releases again.
 
 ### Check the result
 
@@ -140,26 +148,38 @@ pages out of Git.
 
 ## Publish
 
-The [manual workflow](.github/workflows/manual.yml) verifies all three
-release assets and tests the site on Linux. After a merge, Linux and
-CodeQL must pass before the workflow publishes an immutable
-[manual release](https://github.com/robhanlon22/rsAirwindowsDocs/releases/latest).
-The build number counts commits on this repository’s first-parent history.
+A new product release or a change to this repository’s `main` starts
+a build. With unchanged inputs the scheduled check stops before installing
+dependencies. Each build verifies the three archive digests and GitHub
+attestations, tests the site on Linux and runs CodeQL. A lower product
+build number or a different digest for the same number stops publication.
 
-The public URL belongs to rsAirwindows. Once the intended manual is the
-latest release, a maintainer with workflow access to rsAirwindows runs
-the following command.
+Each successful publication gets the next
+[manual release](https://github.com/robhanlon22/rsAirwindowsDocs/releases/latest)
+number. Two releases can use the same templates with different product
+sources. Each immutable release includes `sources.json` and the static
+site in `manual.tar.gz`.
+
+The [Pages workflow](https://github.com/robhanlon22/rsAirwindows/blob/main/.github/workflows/manual.yml)
+in rsAirwindows checks for a new manual every ten minutes, five minutes
+after the scheduled source check. It verifies the release, archive and
+site before replacing the public manual. Each workflow uses its own
+repository’s built-in token. A failed build leaves the previous site online.
+
+Compare the [live manual version](https://robhanlon22.github.io/rsAirwindows/manual.json)
+and [source list](https://robhanlon22.github.io/rsAirwindows/sources.json)
+with the release. Check the three start pages, search and
+[Rust reference](https://robhanlon22.github.io/rsAirwindows/api/).
+
+GitHub can [delay or disable scheduled runs](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule)
+after periods of high load or repository inactivity. To retry a check,
+run the corresponding workflow on `main`. If both need to run, wait for
+the manual release before checking Pages.
 
 ```sh
+gh workflow run manual.yml --repo robhanlon22/rsAirwindowsDocs --ref main
 gh workflow run manual.yml --repo robhanlon22/rsAirwindows --ref main
 ```
-
-That [Pages workflow](https://github.com/robhanlon22/rsAirwindows/blob/main/.github/workflows/manual.yml)
-verifies the release and its static archive before deployment. Compare
-[the live pins](https://robhanlon22.github.io/rsAirwindows/sources.json)
-with the reviewed file. Check the three start pages, search and
-[Rust reference](https://robhanlon22.github.io/rsAirwindows/api/).
-This step needs no product commit or shared write token.
 
 ## Credits
 

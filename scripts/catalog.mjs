@@ -9,12 +9,12 @@ import {
   writeFileSync,
 } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { pins, sources } from './sources.mjs';
+import { sources } from './sources.mjs';
 import assert from 'node:assert/strict';
 import { fileURLToPath } from 'node:url';
 
 process.chdir(fileURLToPath(new URL('..', import.meta.url)));
-const roots = await sources();
+const { roots, versions } = await sources();
 const { suite, consolidated, meter } = roots;
 const target = resolve('build/target');
 const publicDir = resolve('.cache/public');
@@ -38,7 +38,6 @@ if (process.argv.includes('--api')) {
 rmSync(publicDir, { recursive: true, force: true });
 cpSync('public', publicDir, { recursive: true });
 rmSync('.cache/guide', { recursive: true, force: true });
-const versions = {};
 for (const [key, path] of Object.entries(roots)) {
   const pages = ['start', 'developers', 'rack'];
   if (key === 'meter') pages.push('index');
@@ -50,7 +49,6 @@ for (const [key, path] of Object.entries(roots)) {
   const assets = key === 'suite' ? publicDir : join(publicDir, key);
   mkdirSync(assets, { recursive: true });
   copyFileSync(join(path, 'LICENSE'), join(assets, 'LICENSE.txt'));
-  versions[key] = process.env[key.toUpperCase() + '_SOURCE'] ? 'local' : pins[key];
 }
 writeFileSync(join(publicDir, 'sources.json'), JSON.stringify(versions, null, 2) + '\n');
 copyFileSync(join(suite, 'CHANGELOG.md'), '.cache/CHANGELOG.md');

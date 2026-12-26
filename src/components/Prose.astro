@@ -1,0 +1,45 @@
+---
+import Copy from './Copy.astro';
+import { blocks } from '../lib/guides';
+import { product, type Product } from '../lib/products';
+
+interface Props {
+  edition: Product;
+  source: string;
+}
+const { edition, source } = Astro.props;
+const { url } = product(edition);
+---
+
+{blocks(source, edition).map((block) => {
+  switch (block.kind) {
+    case 'html':
+      return <Fragment set:html={block.html} />;
+    case 'command':
+      return <Copy command={block.command} />;
+    case 'image':
+      return (
+        <a href={url(block.href)}>
+          <img src={url(block.href)} width="1200" height="750" alt={block.alt} />
+        </a>
+      );
+    case 'figure':
+      return (
+        <figure class="desk">
+          <a
+            class="preview"
+            href={url(block.href)}
+            aria-label="Open the full-size rsMeter screenshot"
+          >
+            <img src={url(block.href)} width="2560" height="1440" alt={block.alt} />
+          </a>
+          <figcaption set:html={block.caption} />
+        </figure>
+      );
+  }
+})}
+<style>
+  .preview {
+    display: block;
+  }
+</style>

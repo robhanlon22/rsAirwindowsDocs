@@ -1,6 +1,21 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { blocks } from '../src/lib/guides.ts';
+import { blocks, sections } from '../src/lib/guides.ts';
+
+test('place only exact, ordered section markers between guide paragraphs', () => {
+  const split = (...items) => sections(items, ['patch', 'credits'], 'meter/rack.md');
+  const patch = '<!-- patch -->';
+  const credits = '<!-- credits -->';
+  assert.deepEqual(split('One', 'Two', patch, 'Patch', credits, 'Credit'), {
+    body: 'One\n\nTwo',
+    after: { patch: 'Patch', credits: 'Credit' },
+  });
+  assert.throws(() => split('<!-- patch\n-->', credits), /Unexpected section/);
+  assert.throws(() => split(patch), /Missing shared section/);
+  assert.throws(() => split(credits, patch), /Unexpected section/);
+  assert.throws(() => split(patch, patch, credits), /Unexpected section/);
+  assert.throws(() => split(patch, credits, '<!-- other -->'), /Unexpected section/);
+});
 
 test('keep the product and anchor when previewing a shared effect', () => {
   const [link, command] = blocks(

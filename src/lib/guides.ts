@@ -55,9 +55,6 @@ export function guide(edition: Product, page: 'start' | 'developers' | 'rack' | 
   const title = heading.slice(2);
   const lead = markdown.parseInline(intro, { async: false });
 
-  // Standalone comments mark where shared instructions belong. Check order so
-  // that a misspelling cannot quietly omit a section or move it to another OS.
-  const [body, ...parts] = paragraphs.join('\n\n').split(/^<!-- ([^<>\n]+) -->$/gm);
   const expected = {
     start: [
       'downloads',
@@ -70,10 +67,29 @@ export function guide(edition: Product, page: 'start' | 'developers' | 'rack' | 
     developers: [],
     index: [],
   };
-  const markers = parts.filter((_, index) => index % 2 === 0);
-  assert.deepEqual(markers, expected[page], 'Check shared sections in ' + path);
-  const after = Object.fromEntries(markers.map((marker, i) => [marker, parts[2 * i + 1]]));
-  return { title, lead, body, after };
+  return { title, lead, ...sections(paragraphs, expected[page], path) };
+}
+
+// A marker is a complete, named paragraph. Match the next one literally so
+// that a typo cannot silently drop an instruction or move it to another OS.
+export function sections(paragraphs: string[], order: string[], path: string) {
+  const groups: string[][] = [[]];
+  for (const paragraph of paragraphs) {
+    if (paragraph.startsWith('<!--')) {
+      const next = order[groups.length - 1];
+      assert(
+        next && paragraph === `<!-- ${next} -->`,
+        'Unexpected section in ' + path + ': ' + paragraph
+      );
+      groups.push([]);
+    } else {
+      groups[groups.length - 1].push(paragraph);
+    }
+  }
+  assert.equal(groups.length, order.length + 1, 'Missing shared section in ' + path);
+  const [body, ...parts] = groups.map((group) => group.join('\n\n'));
+  const after = Object.fromEntries(order.map((marker, i) => [marker, parts[i]]));
+  return { body, after };
 }
 
 export function blocks(source: string, edition: Product) {

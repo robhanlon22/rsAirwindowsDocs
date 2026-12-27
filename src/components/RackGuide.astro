@@ -1,4 +1,5 @@
 ---
+import GuidePage from '../layouts/GuidePage.astro';
 import Copy from './Copy.astro';
 import Manual from '../layouts/Manual.astro';
 import { product, type Product } from '../lib/products';
@@ -25,13 +26,14 @@ const routing =
   title="VCV Rack"
   edition={edition}
   guide={edition === 'suite' ? 'rack/' : `${edition}/rack/`}
-  section="Get started"
+  section="VCV Rack"
   description={description}
 >
-  <article class="guide">
-    <a href={url('start/#install')}>Get started with {name}</a>
-    <h1>{title}</h1>
-    <p class="lead" set:html={lead} />
+  <GuidePage>
+    <Fragment slot="title">
+      <h1>{title}</h1>
+      <p set:html={lead} />
+    </Fragment>
     <Prose edition={edition} source={body} />
     <h2 id="install">Install the module</h2>
     <p>
@@ -85,5 +87,5 @@ const routing =
         <a href="https://www.patreon.com/airwindows">Support Chris on Patreon</a>.
       </p>
     )}
-  </article>
+  </GuidePage>
 </Manual>

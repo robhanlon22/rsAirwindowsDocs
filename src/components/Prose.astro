@@ -18,28 +18,29 @@ const { url } = product(edition);
     case 'command':
       return <Copy command={block.command} />;
     case 'image':
-      return (
-        <a href={url(block.href)}>
-          <img src={url(block.href)} width="1200" height="750" alt={block.alt} />
-        </a>
-      );
-    case 'figure':
+    case 'figure': {
+      const meter = block.kind === 'figure';
+      const previews = ['light', 'dark'].map((mode) => {
+        const file = mode === 'light' ? block.href.replace('.png', '-light.png') : block.href;
+        return (
+          <a class={mode + '-only'} href={url(file)}>
+            <span class="sr">Open full-size image. </span>
+            <img
+              src={url(file)}
+              width={meter ? 2560 : 1200}
+              height={meter ? 1440 : 750}
+              alt={block.alt}
+              loading="lazy"
+            />
+          </a>
+        );
+      });
       return (
         <figure class="desk">
-          <a
-            class="preview"
-            href={url(block.href)}
-            aria-label="Open the full-size rsMeter screenshot"
-          >
-            <img src={url(block.href)} width="2560" height="1440" alt={block.alt} />
-          </a>
-          <figcaption set:html={block.caption} />
+          {previews}
+          {meter && <figcaption set:html={block.caption} />}
         </figure>
       );
+    }
   }
 })}
-<style>
-  .preview {
-    display: block;
-  }
-</style>

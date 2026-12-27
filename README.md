@@ -73,6 +73,7 @@ and release independently.
 | Sweep, score, WAV analysis, Meter preview | [Meter guide and screenshot](https://github.com/robhanlon22/rsMeter/blob/main/CONTRIBUTING.md#edit-the-meter-guide) |
 | Source builds and installation | [Build steps](src/components/Downloads.astro), [folders](src/components/PluginFolders.astro) and [32-bit hosts](src/components/HostWidth.astro) |
 | Listening tests, console routing and Rack | [Listening](src/components/Listening.astro), [Rack setup](src/components/RackGuide.astro) and [Rack routing](src/content/rack.md) |
+| Product links, appearance and section navigation | [Header](src/layouts/Manual.astro), [guide layout](src/layouts/GuidePage.astro) and [shared styles](src/styles/global.css) |
 | Directory, search labels and effect pages | [Directory](src/components/Directory.astro), [routes](src/lib/products.ts) and [effect template](src/pages/plugins/%5Bslug%5D.astro) |
 
 Compare [PurestGain](https://robhanlon22.github.io/rsAirwindows/plugins/purestgain/)
@@ -82,6 +83,12 @@ the product’s navigation, plug-in identity, commands and preset links.
 The [offline browser](https://github.com/robhanlon22/rsAirwindows/tree/main/manual)
 uses the same editorial data. Shipping new text in Consolidated’s offline
 browser requires updating that app’s rsAirwindows dependency.
+
+The [catalog build](scripts/catalog.mjs) copies the light and dark app icons
+from `packaging/` in rsAirwindows and `app/` in each standalone app.
+It pairs the Galactic and Meter screenshots in `docs/manual/` with the
+light previews in each product’s `editor/` directory. Update the artwork
+in the product that ships it.
 
 ### Check one product
 
@@ -139,7 +146,7 @@ npm run verify
 npm run build
 ```
 
-To test a particular product release, run `npm run pin -- meter 123`,
+To test a particular product release, run `npm run pin -- meter 128`,
 then rebuild. Use `suite` or `consolidated` for the other products.
 The [pin command](scripts/pin.mjs) keeps the other selections, or picks
 their latest releases if there is no local file. It checks all three
@@ -163,6 +170,9 @@ Remove it to follow the latest releases again.
 5. With scripts enabled on a phone, open the menu with Enter or Space.
    Tab reaches the first link. Escape returns focus to the button.
    Widen the page and check that the desktop links stay visible.
+6. Switch between products in both themes. The header should stay aligned,
+   and the tab icon should match the active product. Open a guide and use
+   **On this page** to jump to a section.
 
 ## Publish
 

@@ -1,5 +1,5 @@
 ---
-import { ArrowUpRight, Sun, Moon, Menu, X } from '@lucide/astro';
+import { ArrowUpRight, Sun, Moon, ChevronDown } from '@lucide/astro';
 import { url, page, type Entry } from '../lib/manual';
 import { product, products, labels, type guides, type Product } from '../lib/products';
 import '@fontsource-variable/inter';
@@ -19,8 +19,9 @@ const consolidated = product('consolidated');
 const nav = [
   [edition === 'meter' ? 'Manual' : 'Directory', ''],
   ['Get started', 'start/'],
-  ['Changelog', 'changelog/'],
+  ['VCV Rack', 'rack/'],
   ['Developers', 'developers/'],
+  ['Changelog', 'changelog/'],
 ];
 const titleText = title + ' | ' + current.name;
 function destination(key: Product, path: string) {
@@ -49,8 +50,12 @@ function alternate(path: string) {
     ) : (
       <meta name="robots" content="noindex" />
     )}
-    <link rel="icon" href={url('mark.svg')} type="image/svg+xml" />
+    <link rel="icon" href={current.url('icon-light.png')} type="image/png" />
+    <noscript>
+      <link rel="icon" href={current.url('icon-dark.png')} media="(prefers-color-scheme: dark)" />
+    </noscript>
     <script is:inline>
+      document.documentElement.dataset.scripting = '';
       if (
         document.documentElement.dataset.effect &&
         new URLSearchParams(location.search).get('product') === 'consolidated'
@@ -71,18 +76,6 @@ function alternate(path: string) {
     <header class="top">
       <div class="wrap navbar">
         <a href={url()} class="brand" aria-label="rsAirwindows home">
-          <svg
-            width="36"
-            height="36"
-            viewBox="0 0 40 40"
-            fill="none"
-            stroke="currentColor"
-            stroke-linecap="round"
-            stroke-width="3.3"
-            aria-hidden="true"
-          >
-            <path d="M3 18v4M8.6 12v16M14.3 4v32M20 11v18M25.7 16v8M31.4 8v24M37 14v12" />
-          </svg>
           rsAirwindows
         </a>
         <nav id="products" aria-label="Products">
@@ -96,6 +89,16 @@ function alternate(path: string) {
                   : product(key).url()
               }
             >
+              {['light', 'dark'].map((mode) => (
+                <img
+                  class={mode + '-only'}
+                  src={product(key).url('icon-' + mode + '.png')}
+                  width="30"
+                  height="30"
+                  loading="lazy"
+                  alt=""
+                />
+              ))}
               {labels[key]}
             </a>
           ))}
@@ -103,13 +106,12 @@ function alternate(path: string) {
         <button
           id="menu"
           class="icon"
-          aria-label="Navigation"
+          aria-label="Manual menu"
           aria-controls="nav"
           aria-expanded="false"
           hidden
         >
-          <Menu class="hamburger" size={22} />
-          <X class="close" size={22} />
+          Menu <ChevronDown size={16} />
         </button>
         <nav id="nav" aria-label="Manual">
           {nav.map(([label, path]) => (
@@ -126,8 +128,8 @@ function alternate(path: string) {
           </a>
         </nav>
         <button id="theme" class="icon" aria-label="Toggle color theme" hidden>
-          <Moon size={19} class="moon" />
-          <Sun size={19} class="sun" />
+          <Moon size={19} class="light-only" />
+          <Sun size={19} class="dark-only" />
         </button>
       </div>
     </header>
@@ -136,9 +138,23 @@ function alternate(path: string) {
       {
         const theme = document.getElementById('theme');
         const root = document.documentElement;
+        // Use the same product and appearance in the tab as in the manual.
+        const system = window.matchMedia('(prefers-color-scheme: dark)');
+        const active = document.querySelector('#products [data-edition="' + root.dataset.product + '"]');
+        const colorMode = () => root.dataset.mode || (system.matches ? 'dark' : 'light');
+        const updateTheme = () => {
+          const mode = colorMode();
+          const icon = active.querySelector('.' + mode + '-only');
+          document.querySelector('link[rel="icon"]').href = icon.src;
+          theme.title = mode === 'dark' ? 'Use light theme' : 'Use dark theme';
+          theme.setAttribute('aria-label', theme.title);
+        };
+        updateTheme();
+        system.addEventListener('change', updateTheme);
         theme.onclick = () => {
-          const mode = getComputedStyle(root).colorScheme === 'dark' ? 'light' : 'dark';
+          const mode = colorMode() === 'dark' ? 'light' : 'dark';
           root.dataset.mode = mode;
+          updateTheme();
           try {
             localStorage.setItem('rsaw-theme', mode);
           } catch {}

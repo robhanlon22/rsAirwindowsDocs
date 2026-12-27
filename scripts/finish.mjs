@@ -14,8 +14,16 @@ function checkImage(path, width, height) {
   checkPreview('dist/' + path, width, height, images);
   assets.add(path);
 }
-checkImage('meter/rsMeter.png', 2560, 1440);
-checkImage('consolidated/screens/Galactic.png', 1200, 750);
+const icons = new Set();
+for (const prefix of ['', 'consolidated/', 'meter/']) {
+  for (const mode of ['light', 'dark']) {
+    checkPreview('dist/' + prefix + 'icon-' + mode + '.png', 180, 180, icons);
+  }
+}
+for (const suffix of ['.png', '-light.png']) {
+  checkImage('meter/rsMeter' + suffix, 2560, 1440);
+  checkImage('consolidated/screens/Galactic' + suffix, 1200, 750);
+}
 function checkPreset(path, subtype) {
   const xml = readFileSync('dist/' + path, 'utf8');
   assert.equal(
@@ -110,7 +118,9 @@ for (const dir of ['presets', 'consolidated/presets', 'consolidated/screens']) {
 console.log(
   'Verified',
   images.size,
-  'native screenshots and',
+  'native screenshots,',
+  icons.size,
+  'app icons and',
   presetBlobs.size,
   'Audio Unit presets.'
 );
@@ -176,8 +186,8 @@ const pages = new Map();
 // In the response HTML, the links must work before any script runs. The
 // disclosure precedes its links so Tab enters the expanded list.
 function checkNavigation(path, controls) {
-  const { menu, nav, theme } = controls;
-  assert(menu && nav && theme, 'Missing manual header in ' + path);
+  const { menu, nav, theme, products } = controls;
+  assert(menu && nav && theme && products, 'Missing manual header in ' + path);
   assert('hidden' in menu.attributes && 'hidden' in theme.attributes, 'Inert button in ' + path);
   assert.equal(menu.attributes['aria-controls'], nav.attributes.id);
   assert(menu.loc[0].start < nav.loc[0].start, 'Menu follows its links in ' + path);
@@ -185,8 +195,26 @@ function checkNavigation(path, controls) {
   const links = nav.children.filter((node) => node.name === 'a');
   const product = path.match(/^dist\/(meter\/|consolidated\/)/)?.[1] ?? '';
   const base = root.pathname + product;
-  assert.equal(links.length, 5, 'Incomplete navigation in ' + path);
-  for (const suffix of ['', 'start/', 'developers/']) {
+  const tabs = products.children.filter((node) => node.name === 'a');
+  const order = ['suite', 'consolidated', 'meter'];
+  assert.deepEqual(
+    tabs.map((tab) => tab.attributes['data-edition']),
+    order,
+    path
+  );
+  for (const tab of tabs) {
+    const key = tab.attributes['data-edition'];
+    const prefix = key === 'suite' ? '' : key + '/';
+    assert.equal('aria-current' in tab.attributes, product === prefix, path);
+    const marks = tab.children.filter((node) => node.name === 'img');
+    assert.deepEqual(
+      marks.map((img) => img.attributes.src),
+      ['light', 'dark'].map((mode) => root.pathname + prefix + 'icon-' + mode + '.png'),
+      'Wrong product artwork in ' + path
+    );
+  }
+  assert.equal(links.length, 6, 'Incomplete navigation in ' + path);
+  for (const suffix of ['', 'start/', 'rack/', 'developers/']) {
     assert(
       links.some((a) => a.attributes.href === base + suffix),
       'Missing ' + suffix + ' in ' + path
@@ -206,7 +234,7 @@ function inspect(path) {
     if (id) {
       assert(!anchors.has(id), 'Repeated ID ' + id + ' in ' + path);
       anchors.add(id);
-      if (id === 'nav' || id === 'menu' || id === 'theme') controls[id] = node;
+      if (['nav', 'menu', 'theme', 'products'].includes(id)) controls[id] = node;
     }
     if (node.attributes['data-alternate']) links.push(node.attributes['data-alternate']);
     if (src) links.push(src);

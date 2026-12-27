@@ -1,5 +1,4 @@
 ---
-import { ArrowUpRight, ChevronRight, CodeXml, BookOpen } from '@lucide/astro';
 import Manual from '../../layouts/Manual.astro';
 import Save from '../../components/Save.astro';
 import Copy from '../../components/Copy.astro';
@@ -39,28 +38,21 @@ function value(text: string, p: Entry['params'][number]) {
 
 <Manual effect={e} title={e.plugin} description={e.summary} section="Directory">
   <article
-    class="effect"
+    class="article"
     data-pagefind-body
     data-slug={e.slug}
     data-pagefind-filter="plugin[data-slug]"
   >
-    <div class="crumbs" data-pagefind-ignore>
-      <a {...directory()}>Directory</a>
-      <ChevronRight size={15} />
-      <a {...category}>{e.category}</a>
-    </div>
-    <header class="effect-title">
-      <div>
-        <h1 data-pagefind-meta="title">
-          <span data-context="suite">rs</span>
-          {e.name}
-        </h1>
-        <p>{e.summary}</p>
+    <header class="page-title">
+      <div class="heading">
+        <h1 data-pagefind-meta="title"><span data-context="suite">rs</span>{e.name}</h1>
+        <a class="category" {...category} data-pagefind-ignore>{e.category}</a>
       </div>
       <div class="save-links" data-pagefind-ignore>
         <Save name={e.plugin} showLabel />
         <a {...directory('?category=saved')}>Saved list</a>
       </div>
+      <p>{e.summary}</p>
     </header>
     <div class="detail">
       <div class="reading">
@@ -311,21 +303,15 @@ function value(text: string, p: Entry['params'][number]) {
           <h2>Sources</h2>
           {e.post && (
             <a class="resource" href={e.post.url}>
-              <BookOpen size={17} />
-              <span>{e.post.title} on Airwindows</span>
-              <ArrowUpRight size={15} />
+              {e.post.title} on Airwindows
             </a>
           )}
           <a class="resource" href={source}>
-            <CodeXml size={17} />
-            <span>Rust source</span>
-            <ArrowUpRight size={15} />
+            Rust source
           </a>
           {e.changes.length > 0 && (
             <a class="resource" href={repo + '/blob/main/validation/PROVENANCE.md'}>
-              <BookOpen size={17} />
-              <span>Fix provenance</span>
-              <ArrowUpRight size={15} />
+              Fix provenance
             </a>
           )}
         </section>
@@ -334,11 +320,7 @@ function value(text: string, p: Entry['params'][number]) {
             <h2>Related effects</h2>
             {related.map((other) => (
               <a class="resource" {...detail(other)}>
-                <span>
-                  <span data-context="suite">rs</span>
-                  {other.name}
-                </span>
-                <ChevronRight size={15} />
+                <span data-context="suite">rs</span>{other.name}
               </a>
             ))}
           </section>

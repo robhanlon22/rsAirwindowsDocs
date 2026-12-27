@@ -1,4 +1,5 @@
 ---
+import GuidePage from '../layouts/GuidePage.astro';
 import Downloads from './Downloads.astro';
 import PluginFolders from './PluginFolders.astro';
 import HostWidth from './HostWidth.astro';
@@ -19,9 +20,11 @@ const command =
     : 'cargo xtask package --i686';
 ---
 
-<article class="guide">
-  <h1>{title}</h1>
-  <p class="lead" set:html={lead} />
+<GuidePage>
+  <Fragment slot="title">
+    <h1>{title}</h1>
+    <p set:html={lead} />
+  </Fragment>
   <Prose edition={edition} source={body} />
   {page === 'start' && (
     <>
@@ -41,4 +44,4 @@ const command =
       )}
     </>
   )}
-</article>
+</GuidePage>

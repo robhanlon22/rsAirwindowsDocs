@@ -172,7 +172,7 @@ function update(writeURL = true) {
     const label = filter.selectedOptions[0].text;
     const effectLabel = selected
       ? label + ' (' + count + ')'
-      : count + ' effect' + (count === 1 ? '' : 's');
+      : count + (consolidated ? ' effect' : ' plug-in') + (count === 1 ? '' : 's');
     const guideLabel = guideCount + (guideCount === 1 ? ' guide' : ' guides');
     element('count').textContent = !guideCount
       ? effectLabel

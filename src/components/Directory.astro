@@ -1,19 +1,6 @@
 ---
-import {
-  Search,
-  X,
-  Bookmark,
-  ArrowRight,
-  ArrowDownAZ,
-  ListMusic,
-  ListFilter,
-  Clock3,
-  AudioLines,
-  Star,
-  SlidersHorizontal,
-} from '@lucide/astro';
+import { Search, X } from '@lucide/astro';
 import Manual from '../layouts/Manual.astro';
-import Wave from './Wave.astro';
 import Save from './Save.astro';
 import Copy from './Copy.astro';
 import { categories, effects, page, url } from '../lib/manual';
@@ -26,34 +13,31 @@ interface Props {
 const { edition } = Astro.props;
 const consolidated = edition === 'consolidated';
 const current = product(edition);
+const title = consolidated ? 'Consolidated effects' : 'Plug-in directory';
 const groups = [
-  { label: 'All effects', value: '', count: effects.length, icon: ListMusic },
+  { label: 'All effects', value: '', count: effects.length },
   {
     label: 'Recommended',
     value: 'recommended',
     count: effects.filter((e) => e.recommended).length,
-    icon: Star,
   },
   {
     label: 'Basic',
     value: 'basic',
     count: effects.filter((e) => e.basic).length,
-    icon: ListFilter,
   },
-  { label: 'Latest', value: 'latest', count: effects.filter((e) => e.latest).length, icon: Clock3 },
+  { label: 'Latest', value: 'latest', count: effects.filter((e) => e.latest).length },
   {
     label: 'Console desks',
     value: 'desks',
     count: effects.filter((e) => e.console).length,
-    icon: AudioLines,
   },
   {
     label: 'Fork variants',
     value: 'variants',
     count: effects.filter((e) => e.parent).length,
-    icon: SlidersHorizontal,
   },
-  { label: 'Saved', value: 'saved', count: 0, icon: Bookmark },
+  { label: 'Saved', value: 'saved', count: 0 },
 ];
 const types = categories.map((label) => ({
   label,
@@ -63,7 +47,7 @@ const types = categories.map((label) => ({
 ---
 
 <Manual
-  title={consolidated ? 'Effect browser' : 'Plug-in directory'}
+  title={title}
   edition={edition}
   section="Directory"
   description={
@@ -72,48 +56,12 @@ const types = categories.map((label) => ({
     ' by sound, control or category. Find listening guides, default settings, latency and setup instructions.'
   }
 >
-  <section class="intro">
-    <div>
-      <h1>{consolidated ? 'Consolidated' : 'Plug-in directory'}</h1>
-      {consolidated ? (
-        <p>
-          Choose from {effects.length} effects in one plug-in or standalone app. Search by name or
-          control, save favorites, and read listening notes in the browser.
-        </p>
-      ) : (
-        <p>
-          {effects.length} individual Airwindows effects for CLAP and VST3 on macOS, Windows, and
-          Linux. Use AUv2 or AUv3 on macOS and LV2 on Linux.
-        </p>
-      )}
-      <div class="intro-links">
-        <a href={current.url('start/')}>
-          Build and install <ArrowRight size={17} />
-        </a>
-        {consolidated && <a href={current.url('start/#browser')}>Using the browser</a>}
-        <a href={current.url('rack/')}>VCV Rack 2</a>
-      </div>
-    </div>
-    {consolidated ? (
-      <a class="app-shot" href={current.url('start/#browser')}>
-        <img
-          src={current.url('screens/Galactic.png')}
-          width="1200"
-          height="750"
-          alt="Explore Galactic in the Consolidated browser"
-        />
-      </a>
-    ) : (
-      <Wave />
-    )}
-  </section>
-
+  <h1 class="sr">{title}</h1>
   <section class="browser" aria-label="Browse effects" data-base={url()} data-edition={edition}>
     <aside aria-label="Collections and categories" class="filters">
       <div class="groups">
-        {groups.map(({ label, value, count, icon: Icon }) => (
+        {groups.map(({ label, value, count }) => (
           <button data-filter={value} aria-pressed={!value}>
-            <Icon size={17} />
             {label}
             <span>{count}</span>
           </button>
@@ -131,13 +79,14 @@ const types = categories.map((label) => ({
     <div class="results">
       <div class="tools">
         <div class="search">
-          <Search size={21} />
+          <Search size={18} />
           <input
             id="query"
             type="text"
             inputmode="search"
             aria-label="Search effects"
             placeholder="Name, sound or control"
+            aria-keyshortcuts="/"
             autocomplete="off"
             spellcheck="false"
           />
@@ -147,7 +96,6 @@ const types = categories.map((label) => ({
           </button>
         </div>
         <label class="select mobile-filter">
-          <SlidersHorizontal size={17} />
           <select id="filter" aria-label="Filter effects">
             {groups.map(({ label, value }) => (
               <option value={value}>{label}</option>
@@ -159,8 +107,10 @@ const types = categories.map((label) => ({
             </optgroup>
           </select>
         </label>
+        <label class="notes" title="Include listening notes, original articles and product guides">
+          <input type="checkbox" id="notes" /> Search notes
+        </label>
         <label class="select">
-          <ArrowDownAZ size={19} />
           <select id="sort" aria-label="Sort effects">
             <option value="name">Name A–Z</option>
             <option value="reverse">Name Z–A</option>
@@ -168,20 +118,20 @@ const types = categories.map((label) => ({
             <option value="latency">Lowest latency</option>
           </select>
         </label>
-      </div>
-      <div class="result-tools">
-        <h2 id="count" role="status">
-          {effects.length} effects
-        </h2>
-        <label title="Search listening notes, original articles and product guides">
-          <input type="checkbox" id="notes" /> Search notes
-        </label>
+        <div class="entry labels">
+          <span id="count" role="status">{effects.length} {consolidated ? 'effects' : 'plug-ins'}</span>
+          <div id="labels" aria-hidden="true">
+            <span>Category</span>
+            <span id="metric">Controls</span>
+            <span class="save-label">Save</span>
+          </div>
+        </div>
       </div>
       <p id="collection" hidden></p>
       <section id="build-list" hidden>
         {consolidated ? (
           <>
-            <h3>Use your saved effects in Consolidated</h3>
+            <h2>Use your saved effects in Consolidated</h2>
             <p>
               Close the app and plug-in windows. Add these lines to{' '}
               <a href={current.url('start/#favorites')}>browser.txt</a> to include the saved effects
@@ -191,7 +141,7 @@ const types = categories.map((label) => ({
           </>
         ) : (
           <>
-            <h3>Build saved plug-ins</h3>
+            <h2>Build saved plug-ins</h2>
             <p>
               Run this command in the <a href={url('start/')}>rsAirwindows folder</a> to build the
               list in every per-effect format. The <a href={url('start/#auv3')}>AUv3 app</a>,{' '}
@@ -204,7 +154,7 @@ const types = categories.map((label) => ({
       </section>
       <p id="message" role="status" hidden></p>
       <section id="guide-results" hidden>
-        <h3>Matching guides</h3>
+        <h2>Matching guides</h2>
         <ul>
           {Object.entries(guides).map(([path, title]) => (
             <li data-guide-link={path} hidden>
@@ -213,11 +163,6 @@ const types = categories.map((label) => ({
           ))}
         </ul>
       </section>
-      <div id="labels" class="entry labels" aria-hidden="true">
-        <span>Effect</span>
-        <span>Category</span>
-        <span id="metric">Controls</span>
-      </div>
       <ul id="catalog">
         {effects.map((e) => (
           <li
@@ -234,15 +179,14 @@ const types = categories.map((label) => ({
             data-latency={e.latency.find((l) => l.rate === 48_000)!.samples}
             data-terms={[e.base, ...e.params.flatMap((p) => [p.name, ...p.options])].join(' ')}
           >
-            <div>
-              <a class="entry-link" href={page(e, consolidated)}>
-                {!consolidated && <span class="prefix">rs</span>}
-                {e.name}
-              </a>
-              <p>{e.summary}</p>
-            </div>
+            <a class="entry-link" href={page(e, consolidated)}>
+              {consolidated ? e.name : e.plugin}
+            </a>
+            <p>{e.summary}</p>
             <span class="type">{e.category}</span>
-            <span class="number">{e.params.length}</span>
+            <span class="number">
+              {e.params.length}<span class="sr"> controls</span>
+            </span>
             <Save name={e.plugin} />
           </li>
         ))}

@@ -1,6 +1,5 @@
 ---
 import assert from 'node:assert/strict';
-import { ArrowUpRight, BookOpen, ChevronRight, CodeXml, Download } from '@lucide/astro';
 import Manual from '../../layouts/Manual.astro';
 import Copy from '../../components/Copy.astro';
 import { product } from '../../lib/products';
@@ -27,22 +26,10 @@ const sections = body.split(/\n\n(?=## |<h2 )/).map((source) => {
   section="Manual"
   description="Use rsMeter to read zero crossings, peaks and slew in a stereo mix. Learn how to compare the score, hold a sweep and check a WAV."
 >
-  <article class="effect">
-    <div class="crumbs">
-      <a href={product('suite').url()}>rsAirwindows</a>
-      <ChevronRight size={15} />
-      Stereo metering
-    </div>
-    <header class="effect-title">
-      <div>
-        <h1>
-          <span>rs</span>Meter
-        </h1>
-        <p set:html={lead} />
-      </div>
-      <a class="button" href={url('start/')}>
-        <Download size={17} /> Get started
-      </a>
+  <article class="article">
+    <header class="page-title">
+      <h1>{title}</h1>
+      <p set:html={lead} />
     </header>
     <div class="detail">
       <div class="reading">
@@ -78,39 +65,22 @@ const sections = body.split(/\n\n(?=## |<h2 )/).map((source) => {
           </dl>
         </section>
         <section>
-          <h2>Build this plug-in</h2>
+          <h2>Setup</h2>
           <Copy command="cargo xtask package" />
-          <a href={url('start/#build')}>Build and install guide</a>
+          <a class="resource" href={url('start/#build')}>Build and install guide</a>
+          <a class="resource" href={url('start/#standalone')}>Open a WAV or monitor input</a>
+          <a class="resource" href={url('rack/')}>Use CV to hold the display in VCV Rack</a>
         </section>
         <section>
           <h2>Sources</h2>
           <a class="resource" href="https://github.com/airwindows/Meter">
-            <BookOpen size={17} />
             Airwindows Meter
-            <ArrowUpRight size={15} />
           </a>
           <a class="resource" href={source('meter/src/analyzer.rs')}>
-            <CodeXml size={17} />
             Rust source
-            <ArrowUpRight size={15} />
           </a>
           <a class="resource" href={source('PORTING.md')}>
-            <BookOpen size={17} />
             Porting notes
-            <ArrowUpRight size={15} />
-          </a>
-        </section>
-        <section>
-          <h2>VCV Rack 2</h2>
-          <a class="resource" href={url('rack/')}>
-            Patch the meter and control hold with CV <ChevronRight size={15} />
-          </a>
-        </section>
-        <section>
-          <h2>Standalone app</h2>
-          <a class="resource" href={url('start/#standalone')}>
-            Open a WAV or monitor input
-            <ChevronRight size={15} />
           </a>
         </section>
       </aside>
@@ -120,11 +90,3 @@ const sections = body.split(/\n\n(?=## |<h2 )/).map((source) => {
     </a>
   </article>
 </Manual>
-<style>
-  .effect-title .button {
-    flex-shrink: 0;
-  }
-  .reading :global(.params) {
-    margin-bottom: 16px;
-  }
-</style>

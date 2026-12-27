@@ -10,13 +10,13 @@ const suite = key === 'suite';
 
 <h2 id="download">Get the source</h2>
 <p>
-  Download <code>{name}-N.tar.gz</code> from the{' '}
-  <a href={repo + '/releases/latest'}>latest source release</a> and extract it. <code>N</code> is
-  the build number. Each project numbers builds from its own main branch.
+  Download and extract <code>{name}-N.tar.gz</code> from the{' '}
+  <a href={repo + '/releases/latest'}>latest source release</a>. <code>N</code> is the build number
+  from this project’s main branch.
 </p>
 <p>
-  If you prefer Git, clone the <a href={repo}>{name} repository</a> instead. A Git checkout or
-  GitHub’s automatic source archive reports build <code>0</code>.
+  You can also clone the <a href={repo}>repository</a>. Git checkouts and GitHub’s automatic
+  source archives report build <code>0</code>.
 </p>
 <Copy command={`git clone ${repo}.git\ncd ${name}`} label="Copy Git commands" />
 
@@ -43,11 +43,11 @@ const suite = key === 'suite';
   </li>
 </ul>
 <p>
-  In a terminal, open the folder containing <code>Cargo.toml</code>.
-  {suite ? ' Build one effect.' : ' Build the standalone app.'}
+  From the folder containing <code>Cargo.toml</code>, build{' '}
+  {suite ? 'one effect' : 'the standalone app'}.
 </p>
 <Copy command={suite ? 'cargo xtask package all rsPurestGain' : 'cargo xtask package app'} />
 <p>
-  The first build fetches the locked dependencies. It writes to <code>dist/</code> and leaves your
-  plug-in folders alone.
+  The first build fetches the locked dependencies. The output goes in <code>dist/</code>.
+  Your plug-in folders stay untouched.
 </p>

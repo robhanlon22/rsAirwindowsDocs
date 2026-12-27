@@ -1,5 +1,5 @@
 import { cpSync, existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
-import { createHash } from 'node:crypto';
+import { checkPreview } from './preview.mjs';
 import { dirname, join } from 'node:path';
 import assert from 'node:assert/strict';
 import { ELEMENT_NODE, parse, walkSync } from 'ultrahtml';
@@ -11,12 +11,7 @@ const presetBlobs = new Set();
 const assets = new Set();
 const images = new Set();
 function checkImage(path, width, height) {
-  const png = readFileSync('dist/' + path);
-  assert.equal(png.toString('hex', 0, 8), '89504e470d0a1a0a', 'Expected a PNG at ' + path);
-  assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [width, height], path);
-  const digest = createHash('sha256').update(png).digest('hex');
-  assert(!images.has(digest), 'Duplicate editor preview ' + path);
-  images.add(digest);
+  checkPreview('dist/' + path, width, height, images);
   assets.add(path);
 }
 checkImage('meter/rsMeter.png', 2560, 1440);

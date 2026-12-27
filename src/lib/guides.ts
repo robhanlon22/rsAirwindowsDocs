@@ -47,8 +47,12 @@ const markdown = new Marked({
   },
 });
 
-export function guide(edition: Product, page: 'start' | 'developers' | 'rack' | 'index') {
-  const path = `.cache/guide/${edition}/${page}.md`;
+export function guide(
+  edition: Product,
+  page: 'start' | 'developers' | 'rack' | 'index',
+  directory = `.cache/guide/${edition}`
+) {
+  const path = `${directory}/${page}.md`;
   const source = readFileSync(path, 'utf8').replaceAll('\r', '').trim();
   const [heading, intro, ...paragraphs] = source.split(/\n{2,}/);
   assert(/^# .+$/u.test(heading) && intro, 'Missing title or lead in ' + path);

@@ -1,5 +1,9 @@
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { checkGuides } from './check-guides.mjs';
 import { blocks, sections } from '../src/lib/guides.ts';
 
 test('place only exact, ordered section markers between guide paragraphs', () => {
@@ -48,4 +52,24 @@ test('catch misplaced product assets and unsupported markup', () => {
   assert.throws(() => blocks('![Sweep](rsMeter.png)', 'meter'), /Missing Meter image caption/);
   assert.throws(() => blocks('<div>Only Astro owns the layout<\/div>', 'suite'), /Unexpected HTML/);
   assert.throws(() => blocks('[source](../lib.rs)', 'suite'), /public link or anchor/);
+});
+
+test('check unpublished guides with the same markers and renderer as the site', (t) => {
+  const dir = mkdtempSync(join(tmpdir(), 'product-guides-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const write = (page, ...sections) =>
+    writeFileSync(join(dir, page + '.md'), ['# Guide', 'Lead', ...sections].join('\n\n'));
+  write(
+    'start',
+    ...['downloads', 'folders', '/folders', 'i686', 'listening'].map((s) => `<!-- ${s} -->`)
+  );
+  write('developers', 'Build locally.');
+  write('rack', '<!-- patch -->', 'Connect a cable.');
+  checkGuides('suite', dir);
+  assert.throws(() => checkGuides('unknown', dir), /Unknown product/);
+  assert.throws(() => checkGuides('meter', dir), /Unexpected section/);
+  write('rack', '<!-- patch -->', '<div>Unsupported</div>');
+  assert.throws(() => checkGuides('suite', dir), /Unexpected HTML/);
+  write('rack', 'Missing marker');
+  assert.throws(() => checkGuides('suite', dir), /Missing shared section/);
 });

@@ -1,0 +1,16 @@
+name: Check product guides
+description: Parse the checked-out product’s guides with the shared manual’s renderer.
+inputs:
+  product:
+    description: suite, consolidated or meter
+    required: true
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        PRODUCT: ${{ inputs.product }}
+      run: |
+        cd "$GITHUB_ACTION_PATH/../../.."
+        npm ci --ignore-scripts --no-audit --no-fund
+        node scripts/check-guides.mjs "$PRODUCT" "$GITHUB_WORKSPACE/docs/manual"

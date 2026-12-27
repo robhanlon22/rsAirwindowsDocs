@@ -83,6 +83,24 @@ The [offline browser](https://github.com/robhanlon22/rsAirwindows/tree/main/manu
 uses the same editorial data. Shipping new text in Consolidated’s offline
 browser requires updating that app’s rsAirwindows dependency.
 
+### Check one product
+
+The product workflows pin the [guide check](.github/actions/check-guides/action.yml)
+to a reviewed commit of this repository. It parses each section with the
+site renderer and checks the screenshots without building the catalog.
+From this checkout after `npm ci --ignore-scripts`, run the corresponding
+command against the product you edited.
+
+```sh
+node scripts/check-guides.mjs suite ../rsAirwindows/docs/manual
+node scripts/check-guides.mjs consolidated ../rsAirwindowsConsolidated/docs/manual
+node scripts/check-guides.mjs meter ../rsMeter/docs/manual
+```
+
+When the guide format changes, update the pinned action in the products
+that use it. The full site still checks links, catalog coverage and presets
+against the published archives.
+
 ### Guide format
 
 Each product ships `docs/manual/start.md`, `developers.md` and `rack.md`.
@@ -103,8 +121,8 @@ steps. Meter’s `<!-- credits -->` supplies its own attribution.
 ## Update a product
 
 Publish a numbered source release in the product repository. The
-[manual workflow](.github/workflows/manual.yml) checks all three projects
-every ten minutes. It combines releases it finds together into one build.
+[manual workflow](.github/workflows/manual.yml) is scheduled to check all three
+projects every ten minutes. It combines releases it finds together into one build.
 The [live source list](https://robhanlon22.github.io/rsAirwindows/sources.json)
 records each build number and the SHA-256 of its archive.
 
@@ -148,8 +166,9 @@ Remove it to follow the latest releases again.
 
 ## Publish
 
-A new product release or a change to this repository’s `main` starts
-a build. With unchanged inputs the scheduled check stops before installing
+Pull requests require `verify` and CodeQL. A push to this repository’s
+`main` starts a build. Scheduled checks pick up new product releases.
+With unchanged inputs the scheduled check stops before installing
 dependencies. Each build verifies the three archive digests and GitHub
 attestations, tests the site on Linux and runs CodeQL. A lower product
 build number or a different digest for the same number stops publication.
@@ -161,9 +180,9 @@ sources. Each immutable release includes `sources.json` and the static
 site in `manual.tar.gz`.
 
 The [Pages workflow](https://github.com/robhanlon22/rsAirwindows/blob/main/.github/workflows/manual.yml)
-in rsAirwindows checks for a new manual every ten minutes, five minutes
-after the scheduled source check. It verifies the release, archive and
-site before replacing the public manual. Each workflow uses its own
+in rsAirwindows has a separate ten-minute schedule offset by five minutes.
+GitHub can delay either check. The Pages job verifies the release, archive
+and site before replacing the public manual. Each workflow uses its own
 repository’s built-in token. A failed build leaves the previous site online.
 
 Compare the [live manual version](https://robhanlon22.github.io/rsAirwindows/manual.json)

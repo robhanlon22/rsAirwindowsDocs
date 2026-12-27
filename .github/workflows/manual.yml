@@ -23,7 +23,7 @@ env:
   CARGO_INCREMENTAL: "0"
 
 jobs:
-  verify-linux:
+  verify:
     if: github.event_name == 'pull_request' || (github.repository == 'robhanlon22/rsAirwindowsDocs' && github.ref == 'refs/heads/main')
     runs-on: ubuntu-24.04
     outputs:
@@ -72,16 +72,16 @@ jobs:
           retention-days: 3
 
   codeql:
-    needs: verify-linux
-    if: github.event_name != 'pull_request' && needs.verify-linux.outputs.tag != ''
+    needs: verify
+    if: github.event_name != 'pull_request' && needs.verify.outputs.tag != ''
     permissions:
       contents: read
       security-events: write
     uses: ./.github/workflows/codeql.yml
 
   release:
-    needs: [verify-linux, codeql]
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && needs.verify-linux.outputs.tag != ''
+    needs: [verify, codeql]
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && needs.verify.outputs.tag != ''
     runs-on: ubuntu-24.04
     permissions:
       contents: write
@@ -91,7 +91,7 @@ jobs:
           name: manual
       - name: Publish the static site with its three source pins
         env:
-          TAG: ${{ needs.verify-linux.outputs.tag }}
+          TAG: ${{ needs.verify.outputs.tag }}
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |

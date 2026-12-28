@@ -24,7 +24,7 @@ const sections = body.split(/\n\n(?=## |<h2 )/).map((source) => {
   edition="meter"
   guide="meter/"
   title="Stereo meter"
-  description="Use rsMeter to read zero crossings, peaks and slew in a stereo mix. Learn how to compare the score, hold a sweep and check a WAV."
+  description="rsMeter is a stereo audio meter. Read peaks, slew, and zero crossings on one timeline, compare scores, or inspect a WAV file."
 >
   <article class="article">
     <header class="page-title">
@@ -67,7 +67,14 @@ const sections = body.split(/\n\n(?=## |<h2 )/).map((source) => {
         </section>
         <section>
           <h2>Setup</h2>
+          <p>
+            To build the app and plug-ins, run this command in the{' '}
+            <a href={url('start/#download')}>rsMeter source folder</a>.
+          </p>
           <Copy command="cargo xtask package" />
+          <a class="resource" href={url('start/#install')}>
+            Install the plug-in
+          </a>
           <a class="resource" href={url('start/#standalone')}>
             Open a WAV or monitor input
           </a>

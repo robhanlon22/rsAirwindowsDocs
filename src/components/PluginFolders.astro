@@ -10,16 +10,18 @@ const { key, name, source } = product(Astro.props.edition);
 {key !== 'suite' && (
   <>
     <p>
-      Build the app and all desktop plug-ins for your platform. For{' '}
+      In the <a href="#download">source folder</a>, run this command to build the app and the
+      desktop plug-ins for your platform. For{' '}
       <a href={source('CONTRIBUTING.md') + '#build-a-format'}>one format</a>, add <code>clap</code>,{' '}
       <code>vst3</code>, <code>lv2</code> on Linux, or <code>au</code> on macOS after{' '}
       <code>package</code>. For a <a href="#i686">32-bit x86 host</a>, use the i686 build.
     </p>
     <Copy command="cargo xtask package" />
     <p>
-      Quit your audio host. From <code>dist/</code>, copy <code>{name}.clap</code>,{' '}
-      <code>{name}.vst3</code>, <code>{name}.component</code>, or <code>{name}.lv2</code> to the
-      matching folder. Create the folder if needed. Copy the whole bundle.
+      Quit your recording software. Open <code>dist/</code> or, for a 32-bit x86 build,{' '}
+      <code>dist/i686/</code>. Copy the whole <code>{name}.clap</code>, <code>{name}.vst3</code>,{' '}
+      <code>{name}.component</code>, or <code>{name}.lv2</code> file or bundle to the matching
+      folder below. Create the folder if needed.
     </p>
   </>
 )}

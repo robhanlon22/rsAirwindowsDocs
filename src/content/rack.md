@@ -1,9 +1,12 @@
 ## Modulation
 
-Center the blue depth knob for no modulation. At full clockwise depth, +5 V
-adds one full turn and −5 V subtracts one. The control stops at either end
-of its range. Turn left of center to invert. A mono CV cable affects every
-voice. A polyphonic cable sends a separate value to each voice.
+The small depth knob sets how far a control voltage (CV) moves the parameter.
+At the center the CV has no effect. Turn right to make a positive voltage
+raise the setting or left to make it lower the setting.
+
+At full clockwise depth, +5 V adds the full range and −5 V subtracts it.
+The control stops at either end. A mono CV cable affects every voice.
+A polyphonic cable sends a separate value to each voice.
 
 ## Routing
 
@@ -38,8 +41,9 @@ reads the knobs and CV inputs. It reads them at the end of each block.
 | 32 samples | 31 samples |
 | 64 samples | 63 samples |
 
-Start at 4. Larger blocks reduce callback overhead and slow the response to
-modulation. When aligning a parallel path, include the effect’s own latency.
+Start at 4 samples for the quickest response to modulation. Larger blocks
+reduce the number of calls to the effect but add delay. When you align a
+parallel path, include the effect’s own latency.
 [Rack delays each cable by one sample](https://vcvrack.com/manual/VoltageStandards).
 
 **Clear effect history** silences tails without changing the controls.

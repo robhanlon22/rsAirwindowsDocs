@@ -28,8 +28,9 @@ const command =
     <SectionLinks edition={edition} section={page === 'developers' ? 'developers' : undefined} />
     {setup ? (
       <p>
-        Build the app to <a href={product(edition).url('#app')}>play a WAV</a> or{' '}
-        <a href="#install">install a plug-in</a> to switch effects on a track.
+        Consolidated lets you try different effects in one window. Build the app to{' '}
+        <a href={product(edition).url('#app')}>play a WAV file</a> or{' '}
+        <a href="#install">install the plug-in</a> to switch effects on a track.
       </p>
     ) : (
       <p set:html={lead} />

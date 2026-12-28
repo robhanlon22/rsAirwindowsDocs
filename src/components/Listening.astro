@@ -17,9 +17,10 @@ const stages = [
 
 <h2 id="listen">Listen for changes in attack and bass</h2>
 <p>
-  In <a href={product('consolidated').url('#browser')}>Consolidated</a>, choose{' '}
-  <strong>All effects</strong> and search for Slew4Mod or Madoggy. For individual plug-ins, build
-  and <a href="#install">install</a> both effects. Match levels before comparing them.
+  Try Slew4Mod to soften a sharp attack or Madoggy to change the weight of a bass line. In{' '}
+  <a href={product('consolidated').url('#browser')}>Consolidated</a>, choose{' '}
+  <strong>All effects</strong> and search by name. For individual plug-ins, build and{' '}
+  <a href="#install">install</a> both effects. Match levels before comparing with bypass.
 </p>
 <Copy command={build(['rsSlew4Mod', 'rsMadoggy'])} />
 <ul>
@@ -44,9 +45,13 @@ const stages = [
 
 <h2 id="console">Mix through Console8</h2>
 <p>
-  In Consolidated, use a separate instance for each effect. Start a fresh session with a kick, bass
-  and hi-hat on separate tracks. Set the host faders to 0 dB and leave each plug-in’s{' '}
-  <strong>Fader</strong> at 50% to start.
+  Console8 processes each track before it reaches the mix and again where the tracks meet. Use
+  Console8Lite if the tracks go straight to the mix bus, or the full Console8 if they pass through
+  groups. In Consolidated, use a separate copy for each plug-in in the path.
+</p>
+<p>
+  Start with a kick, bass, and hi-hat on separate tracks. Set the faders in your recording software
+  to 0 dB. On plug-ins with a <strong>Fader</strong> control, leave it at 50% to start.
 </p>
 <h3>Tracks straight to the mix bus</h3>
 <p>

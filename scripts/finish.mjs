@@ -73,8 +73,16 @@ for (const {
     'Check both plug-in identities for ' + name
   );
   assert(html.includes('href="/rsAirwindows/start/#lv2">LV2</a>'), slug);
-  assert(html.includes('href="/rsAirwindows/rack/">Patch ' + plugin + ' in VCV Rack</a>'), slug);
-  assert(html.includes('cargo run --locked --release -p rs-consolidated-app -- --effect ' + name));
+  const command = 'cargo run --locked --release -p rs-consolidated-app -- ';
+  if (name === 'DCVoltage' || name === 'DitherFloat') {
+    assert(html.includes('Never play the test output.'), slug);
+    const settings = name === 'DCVoltage' ? 'dc-test.wav 1=0.01' : 'dither-test.wav 1=0 2=100';
+    assert(html.includes(command + '--render ' + name + ' silence.wav ' + settings), slug);
+    assert(!html.includes(command + '--effect ') && !html.includes('Patch ' + plugin), slug);
+  } else {
+    assert(html.includes('href="/rsAirwindows/rack/">Patch ' + plugin + ' in VCV Rack</a>'), slug);
+    assert(html.includes(command + '--effect ' + name), slug);
+  }
   assert.equal(
     html.includes('id="airwindopedia"'),
     Boolean(article),

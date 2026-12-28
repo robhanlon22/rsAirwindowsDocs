@@ -40,8 +40,7 @@ export type Entry = {
 };
 
 export const { repo, url } = product('suite');
-export const page = (effect: Entry, consolidated = false) =>
-  url('plugins/' + effect.slug + '/' + (consolidated ? '?product=consolidated' : ''));
+export const page = (effect: Entry) => url('plugins/' + effect.slug + '/');
 export const effects: Entry[] = JSON.parse(readFileSync('.cache/catalog.json', 'utf8'));
 const byName = new Map(effects.map((e) => [e.plugin, e]));
 export const mention = (name: string) => byName.get(name);

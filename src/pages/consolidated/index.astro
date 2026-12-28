@@ -1,5 +1,26 @@
 ---
-import Directory from '../../components/Directory.astro';
+import Manual from '../../layouts/Manual.astro';
+import GuidePage from '../../layouts/GuidePage.astro';
+import Prose from '../../components/Prose.astro';
+import SectionLinks from '../../components/SectionLinks.astro';
+import { guide } from '../../lib/guides';
+
+const { lead, body, after } = guide('consolidated', 'start');
 ---
 
-<Directory edition="consolidated" />
+<Manual
+  edition="consolidated"
+  guide="consolidated/"
+  title="Use Consolidated"
+  description="Find a sound, save favorites, read an effect’s guide, or play and render a WAV with rsAirwindowsConsolidated."
+>
+  <GuidePage>
+    <Fragment slot="title">
+      <h1>Consolidated</h1>
+      <SectionLinks edition="consolidated" />
+      <p set:html={lead} />
+    </Fragment>
+    <Prose edition="consolidated" source={body} />
+    <Prose edition="consolidated" source={after.usage} />
+  </GuidePage>
+</Manual>

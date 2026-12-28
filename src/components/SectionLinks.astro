@@ -1,0 +1,56 @@
+---
+import { labels, product, products, type Product } from '../lib/products';
+
+interface Props {
+  edition: Product;
+  section?: 'developers' | 'changelog';
+}
+const { edition, section } = Astro.props;
+const { url } = product(edition);
+const links = section
+  ? products.map((key) => ({ label: labels[key], href: product(key).url(section + '/') }))
+  : [
+      ...(edition === 'suite'
+        ? []
+        : [{ label: edition === 'meter' ? 'Readings' : 'Editor', href: url() }]),
+      { label: 'Build and install', href: url('start/') },
+      { label: 'VCV Rack 2', href: url('rack/') },
+    ];
+---
+
+<nav
+  class="topics"
+  aria-label={section ? 'Choose product' : labels[edition] + ' guides'}
+  data-pagefind-ignore
+>
+  {links.map(({ href, label }) => (
+    <a href={href} aria-current={Astro.url.pathname === href ? 'page' : undefined}>
+      {label}
+    </a>
+  ))}
+</nav>
+
+<style>
+  .topics {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1.25rem;
+    margin-top: 4px;
+    font-size: 0.95rem;
+  }
+  .topics a {
+    padding-block: 7px;
+  }
+  .topics a[aria-current] {
+    font-weight: 650;
+    color: var(--ink);
+    text-decoration: none;
+  }
+  @media (max-width: 400px) {
+    .topics {
+      font-size: 0.875rem;
+      gap: 0 0.875rem;
+    }
+  }
+</style>

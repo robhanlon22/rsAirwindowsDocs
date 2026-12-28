@@ -8,7 +8,15 @@ const home = new URL('https://robhanlon22.github.io/rsAirwindows/');
 function checkLink(token: Token) {
   if (token.type === 'link') {
     assert(/^(https:\/\/|#)/.test(token.href), 'Expected a public link or anchor: ' + token.href);
-    if (token.href.startsWith(home.href)) token.href = token.href.slice(home.origin.length);
+    if (token.href.startsWith(home.href)) {
+      // A product release can link to its own view of the shared directory.
+      const url = new URL(token.href);
+      if (url.pathname.startsWith(home.pathname + 'plugins/')) url.searchParams.delete('product');
+      if (url.pathname === home.pathname + 'consolidated/' && url.searchParams.has('category')) {
+        url.pathname = home.pathname;
+      }
+      token.href = url.pathname + url.search + url.hash;
+    }
   }
 }
 
@@ -57,7 +65,13 @@ export function guide(
   const [heading, intro, ...paragraphs] = source.split(/\n{2,}/);
   assert(/^# .+$/u.test(heading) && intro, 'Missing title or lead in ' + path);
   const title = heading.slice(2);
-  const lead = markdown.parseInline(intro, { async: false });
+  const consolidated = edition === 'consolidated' && page === 'start';
+  const lead = markdown.parseInline(
+    consolidated
+      ? intro.replace(/\]\(#(listen|console)\)/g, '](' + home.href + 'start/#$1)')
+      : intro,
+    { async: false }
+  );
 
   const expected = {
     start: [
@@ -71,7 +85,15 @@ export function guide(
     developers: [],
     index: [],
   };
-  return { title, lead, ...sections(paragraphs, expected[page], path) };
+  const { body, after } = sections(paragraphs, expected[page], path);
+  if (consolidated) {
+    // Keep using the app and installing the plug-in on separate pages.
+    const install = after.downloads.search(/^<h2 id="install">/m);
+    assert(install > 0, 'Missing Consolidated usage or install section in ' + path);
+    after.usage = after.downloads.slice(0, install).trim();
+    after.downloads = after.downloads.slice(install);
+  }
+  return { title, lead, body, after };
 }
 
 // A marker is a complete, named paragraph. Match the next one literally so

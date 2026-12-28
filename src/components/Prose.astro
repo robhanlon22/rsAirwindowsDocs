@@ -1,4 +1,5 @@
 ---
+import { galacticHeight } from '../../scripts/preview.mjs';
 import Copy from './Copy.astro';
 import { blocks } from '../lib/guides';
 import { product, type Product } from '../lib/products';
@@ -20,6 +21,7 @@ const { url } = product(edition);
     case 'image':
     case 'figure': {
       const meter = block.kind === 'figure';
+      const height = meter ? 1440 : galacticHeight('.cache/public/consolidated/' + block.href);
       const previews = ['light', 'dark'].map((mode) => {
         const file = mode === 'light' ? block.href.replace('.png', '-light.png') : block.href;
         return (
@@ -28,7 +30,7 @@ const { url } = product(edition);
             <img
               src={url(file)}
               width={meter ? 2560 : 1200}
-              height={meter ? 1440 : 750}
+              height={height}
               alt={block.alt}
               loading="lazy"
             />

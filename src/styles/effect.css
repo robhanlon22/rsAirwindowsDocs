@@ -92,19 +92,29 @@
 .preset-links {
   margin-top: 0.5em;
 }
-.original {
-  margin-top: 24px;
-  border-block: 1px solid var(--line);
-  padding: 14px 0;
+.original h2 span {
+  color: var(--muted);
+  font-size: 0.94rem;
+  font-weight: 480;
+  letter-spacing: normal;
 }
+.changes {
+  margin-top: 1em;
+  border-top: 1px solid var(--line);
+}
+.specs summary,
+.changes summary,
 .original summary {
+  padding-block: 8px;
   cursor: pointer;
   font-weight: 600;
   color: var(--primary);
 }
 .original p {
   white-space: pre-line;
-  margin-top: 1em;
+}
+.original details[open] summary {
+  margin-bottom: 0.25rem;
 }
 @media (max-width: 850px) {
   .page-title:has(.save-links) {

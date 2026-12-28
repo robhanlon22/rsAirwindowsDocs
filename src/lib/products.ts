@@ -7,7 +7,11 @@ export const names = {
 };
 export type Product = keyof typeof names;
 export const products = Object.keys(names) as Product[];
-export const labels = { suite: 'Plug-ins', consolidated: 'Consolidated', meter: 'Meter' };
+export const labels = {
+  suite: 'Individual plug-ins',
+  consolidated: 'Consolidated',
+  meter: 'Meter',
+};
 
 export function product(key: Product) {
   const name = names[key];
@@ -29,7 +33,8 @@ export const guides = {
   'start/': 'Build and install individual plug-ins',
   'developers/': 'Plug-in development and validation',
   'rack/': 'Individual modules for VCV Rack, CV and routing',
-  'consolidated/start/': 'Consolidated browser, WAV playback and setup',
+  'consolidated/': 'Consolidated browser, controls, favorites and WAV playback',
+  'consolidated/start/': 'Build and install Consolidated',
   'consolidated/rack/': 'Consolidated for VCV Rack',
   'consolidated/developers/': 'Consolidated development and validation',
   'meter/': 'Read the sweep and compare Meter scores',

@@ -1,6 +1,6 @@
 ---
 import { ArrowUpRight, Sun, Moon, ChevronDown } from '@lucide/astro';
-import { url, page, type Entry } from '../lib/manual';
+import { url } from '../lib/manual';
 import { product, products, labels, type guides, type Product } from '../lib/products';
 import '@fontsource-variable/inter';
 import '../styles/global.css';
@@ -8,35 +8,27 @@ import '../styles/global.css';
 interface Props {
   title: string;
   edition?: Product;
-  effect?: Entry;
   guide?: keyof typeof guides;
-  section: string;
+  section?: 'Effects' | 'Developers' | 'Changelog' | '';
   description: string;
 }
-const { title, description, section, edition = 'suite', effect, guide } = Astro.props;
+const { title, description, edition = 'suite', guide, section = labels[edition] } = Astro.props;
 const current = product(edition);
-const consolidated = product('consolidated');
 const nav = [
-  [edition === 'meter' ? 'Manual' : 'Directory', ''],
-  ['Get started', 'start/'],
-  ['VCV Rack', 'rack/'],
-  ['Developers', 'developers/'],
-  ['Changelog', 'changelog/'],
+  { label: 'Effects', href: url() },
+  ...products.map((key) => ({
+    label: labels[key],
+    href: product(key).url(key === 'suite' ? 'start/' : ''),
+    icon: product(key).url(),
+  })),
+  { label: 'Developers', href: url('developers/') },
+  { label: 'Changelog', href: url('changelog/') },
 ];
 const titleText = title + ' | ' + current.name;
-function destination(key: Product, path: string) {
-  const target = product(key);
-  return key !== 'suite' && path === 'changelog/'
-    ? target.source('CHANGELOG.md')
-    : target.url(path);
-}
-function alternate(path: string) {
-  return effect ? destination('consolidated', path) : undefined;
-}
 ---
 
 <!doctype html>
-<html lang="en" data-product={edition} data-effect={effect?.name}>
+<html lang="en" data-product={edition}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -56,13 +48,6 @@ function alternate(path: string) {
     </noscript>
     <script is:inline>
       document.documentElement.dataset.scripting = '';
-      if (
-        document.documentElement.dataset.effect &&
-        new URLSearchParams(location.search).get('product') === 'consolidated'
-      ) {
-        document.documentElement.dataset.product = 'consolidated';
-        document.title = document.documentElement.dataset.effect + ' | rsAirwindowsConsolidated';
-      }
       try {
         const mode = localStorage.getItem('rsaw-theme');
         if (mode === 'dark' || mode === 'light') document.documentElement.dataset.mode = mode;
@@ -78,31 +63,6 @@ function alternate(path: string) {
         <a href={url()} class="brand" aria-label="rsAirwindows home">
           rsAirwindows
         </a>
-        <nav id="products" aria-label="Products">
-          {products.map((key) => (
-            <a
-              data-edition={key}
-              aria-current={edition === key ? 'true' : undefined}
-              href={
-                effect && key !== 'meter'
-                  ? page(effect, key === 'consolidated')
-                  : product(key).url()
-              }
-            >
-              {['light', 'dark'].map((mode) => (
-                <img
-                  class={mode + '-only'}
-                  src={product(key).url('icon-' + mode + '.png')}
-                  width="30"
-                  height="30"
-                  loading="lazy"
-                  alt=""
-                />
-              ))}
-              {labels[key]}
-            </a>
-          ))}
-        </nav>
         <button
           id="menu"
           class="icon"
@@ -114,18 +74,26 @@ function alternate(path: string) {
           Menu <ChevronDown size={16} />
         </button>
         <nav id="nav" aria-label="Manual">
-          {nav.map(([label, path]) => (
+          {nav.map(({ label, href, icon }) => (
             <a
-              href={destination(edition, path)}
-              data-alternate={alternate(path)}
-              aria-current={section === label ? 'page' : undefined}
+              href={href}
+              aria-current={
+                section === label ? (Astro.url.pathname === href ? 'page' : 'location') : undefined
+              }
             >
+              {icon &&
+                ['light', 'dark'].map((mode) => (
+                  <img
+                    class={mode + '-only'}
+                    src={icon + 'icon-' + mode + '.png'}
+                    width="28"
+                    height="28"
+                    alt=""
+                  />
+                ))}
               {label}
             </a>
           ))}
-          <a href={current.repo} data-alternate={effect && consolidated.repo}>
-            GitHub <ArrowUpRight size={16} />
-          </a>
         </nav>
         <button id="theme" class="icon" aria-label="Toggle color theme" hidden>
           <Moon size={19} class="light-only" />
@@ -140,12 +108,11 @@ function alternate(path: string) {
         const root = document.documentElement;
         // Use the same product and appearance in the tab as in the manual.
         const system = window.matchMedia('(prefers-color-scheme: dark)');
-        const active = document.querySelector('#products [data-edition="' + root.dataset.product + '"]');
         const colorMode = () => root.dataset.mode || (system.matches ? 'dark' : 'light');
         const updateTheme = () => {
           const mode = colorMode();
-          const icon = active.querySelector('.' + mode + '-only');
-          document.querySelector('link[rel="icon"]').href = icon.src;
+          const icon = document.querySelector('link[rel="icon"]');
+          icon.href = new URL('icon-' + mode + '.png', icon.href).href;
           theme.title = mode === 'dark' ? 'Use light theme' : 'Use dark theme';
           theme.setAttribute('aria-label', theme.title);
         };
@@ -187,7 +154,7 @@ function alternate(path: string) {
         };
         document.addEventListener('focusin', closeOutside);
         document.addEventListener('pointerdown', closeOutside);
-        window.matchMedia('(max-width: 1110px)').addEventListener('change', ({ matches }) => {
+        window.matchMedia('(max-width: 940px)').addEventListener('change', ({ matches }) => {
           toggle(matches && nav.contains(document.activeElement));
         });
         // Only collapse links once the disclosure works.
@@ -211,31 +178,15 @@ function alternate(path: string) {
           <a href="https://www.patreon.com/airwindows">Support Chris</a>
         </div>
         <div>
-          <a
-            href={current.repo + '/issues'}
-            data-alternate={effect && consolidated.repo + '/issues'}
-          >
-            Report an issue
+          <a href={current.repo}>
+            GitHub <ArrowUpRight size={14} />
           </a>
-          <a href={current.url('LICENSE.txt')} data-alternate={alternate('LICENSE.txt')}>
-            MIT license
+          <a href={current.repo + '/issues'}>
+            Report an issue <ArrowUpRight size={14} />
           </a>
+          <a href={current.url('LICENSE.txt')}>MIT license</a>
         </div>
       </div>
     </footer>
-    <script>
-      // Effect pages have one canonical URL. Keep the selected product on
-      // links to related effects, its directory, setup and source repository.
-      const active = document.documentElement.dataset.product;
-      if (document.documentElement.dataset.effect && active === 'consolidated') {
-        for (const link of document.querySelectorAll<HTMLAnchorElement>('a[data-alternate]')) {
-          link.href = link.dataset.alternate!;
-        }
-        for (const link of document.querySelectorAll<HTMLAnchorElement>('#products a')) {
-          if (link.dataset.edition === active) link.setAttribute('aria-current', 'true');
-          else link.removeAttribute('aria-current');
-        }
-      }
-    </script>
   </body>
 </html>

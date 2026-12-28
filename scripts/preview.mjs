@@ -10,3 +10,11 @@ export function checkPreview(path, width, height, images) {
   assert(!images.has(digest), 'Duplicate editor preview ' + path);
   images.add(digest);
 }
+
+// Both appearances must show the same window, whether the selected release
+// opens at the full height or with just the controls visible.
+export function galacticHeight(path) {
+  const height = readFileSync(path).readUInt32BE(20);
+  assert(height === 500 || height === 750, 'Unexpected Galactic preview size at ' + path);
+  return height;
+}

@@ -1,11 +1,16 @@
 import { cpSync, existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
-import { checkPreview } from './preview.mjs';
+import { checkPreview, galacticHeight } from './preview.mjs';
 import { dirname, join } from 'node:path';
 import assert from 'node:assert/strict';
-import { ELEMENT_NODE, parse, walkSync } from 'ultrahtml';
+import { ELEMENT_NODE, TEXT_NODE, parse, walkSync } from 'ultrahtml';
 
 const escapeText = (text) =>
-  text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+  text
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll("'", '&#39;')
+    .replaceAll('"', '&quot;');
 const catalog = JSON.parse(readFileSync('.cache/catalog.json', 'utf8'));
 const presetBlobs = new Set();
 const assets = new Set();
@@ -20,9 +25,10 @@ for (const prefix of ['', 'consolidated/', 'meter/']) {
     checkPreview('dist/' + prefix + 'icon-' + mode + '.png', 180, 180, icons);
   }
 }
+const height = galacticHeight('dist/consolidated/screens/Galactic.png');
 for (const suffix of ['.png', '-light.png']) {
   checkImage('meter/rsMeter' + suffix, 2560, 1440);
-  checkImage('consolidated/screens/Galactic' + suffix, 1200, 750);
+  checkImage('consolidated/screens/Galactic' + suffix, 1200, height);
 }
 function checkPreset(path, subtype) {
   const xml = readFileSync('dist/' + path, 'utf8');
@@ -79,6 +85,14 @@ for (const {
     desk,
     'Check desk image for ' + name
   );
+  if (article) {
+    const opening = escapeText(article.replace(/^# /, '').split(/\n\s*\n/)[0]);
+    assert(html.includes('<p>' + opening + '</p>'), 'Missing Airwindopedia opening for ' + name);
+    assert(html.indexOf('id="airwindopedia"') < html.indexOf('id="controls"'), name);
+  }
+  if (changes.length) {
+    assert(html.indexOf('id="controls"') < html.indexOf('<summary>Differences from '), name);
+  }
   if (desk) checkImage('consolidated/screens/' + name + '.png', 1200, 750);
   const preset = 'presets/' + plugin + '.aupreset';
   assert.equal(html.includes(preset), Boolean(auStart), 'Check the AU preset link for ' + plugin);
@@ -173,11 +187,13 @@ const files = [
   'consolidated/index.html',
   'consolidated/start/index.html',
   'consolidated/developers/index.html',
+  'consolidated/changelog/index.html',
   'consolidated/rack/index.html',
   'meter/index.html',
   'meter/start/index.html',
   'meter/rack/index.html',
   'meter/developers/index.html',
+  'meter/changelog/index.html',
   ...catalog.map(({ slug }) => 'plugins/' + slug + '/index.html'),
 ];
 // Inspect actual elements, including external script sources. Text embedded
@@ -186,38 +202,52 @@ const pages = new Map();
 // In the response HTML, the links must work before any script runs. The
 // disclosure precedes its links so Tab enters the expanded list.
 function checkNavigation(path, controls) {
-  const { menu, nav, theme, products } = controls;
-  assert(menu && nav && theme && products, 'Missing manual header in ' + path);
+  const { menu, nav, theme } = controls;
+  assert(menu && nav && theme, 'Missing manual header in ' + path);
   assert('hidden' in menu.attributes && 'hidden' in theme.attributes, 'Inert button in ' + path);
   assert.equal(menu.attributes['aria-controls'], nav.attributes.id);
   assert(menu.loc[0].start < nav.loc[0].start, 'Menu follows its links in ' + path);
   assert(!('hidden' in nav.attributes), 'Navigation needs scripts in ' + path);
   const links = nav.children.filter((node) => node.name === 'a');
-  const product = path.match(/^dist\/(meter\/|consolidated\/)/)?.[1] ?? '';
-  const base = root.pathname + product;
-  const tabs = products.children.filter((node) => node.name === 'a');
-  const order = ['suite', 'consolidated', 'meter'];
-  assert.deepEqual(
-    tabs.map((tab) => tab.attributes['data-edition']),
-    order,
-    path
-  );
-  for (const tab of tabs) {
-    const key = tab.attributes['data-edition'];
-    const prefix = key === 'suite' ? '' : key + '/';
-    assert.equal('aria-current' in tab.attributes, product === prefix, path);
-    const marks = tab.children.filter((node) => node.name === 'img');
+  const routes = [
+    ['Effects', ''],
+    ['Individual plug-ins', 'start/', ''],
+    ['Consolidated', 'consolidated/', 'consolidated/'],
+    ['Meter', 'meter/', 'meter/'],
+    ['Developers', 'developers/'],
+    ['Changelog', 'changelog/'],
+  ];
+  const here = path.slice('dist/'.length).replace(/index\.html$/, '');
+  const section = here.endsWith('developers/')
+    ? 'developers/'
+    : here.endsWith('changelog/')
+      ? 'changelog/'
+      : here.startsWith('consolidated/')
+        ? 'consolidated/'
+        : here.startsWith('meter/')
+          ? 'meter/'
+          : here === 'start/' || here === 'rack/'
+            ? 'start/'
+            : here === '404.html'
+              ? null
+              : '';
+  assert.equal(links.length, routes.length, 'Incomplete navigation in ' + path);
+  for (const [i, link] of links.entries()) {
+    const [label, route, artwork] = routes[i];
+    const text = link.children
+      .filter((node) => node.type === TEXT_NODE)
+      .map((n) => n.value)
+      .join('');
+    assert.equal(text.trim(), label, path);
+    assert.equal(link.attributes.href, root.pathname + route, path);
+    assert.equal('aria-current' in link.attributes, section === route, path);
+    const marks = link.children.filter((node) => node.name === 'img');
     assert.deepEqual(
       marks.map((img) => img.attributes.src),
-      ['light', 'dark'].map((mode) => root.pathname + prefix + 'icon-' + mode + '.png'),
+      artwork === undefined
+        ? []
+        : ['light', 'dark'].map((mode) => root.pathname + artwork + 'icon-' + mode + '.png'),
       'Wrong product artwork in ' + path
-    );
-  }
-  assert.equal(links.length, 6, 'Incomplete navigation in ' + path);
-  for (const suffix of ['', 'start/', 'rack/', 'developers/']) {
-    assert(
-      links.some((a) => a.attributes.href === base + suffix),
-      'Missing ' + suffix + ' in ' + path
     );
   }
 }
@@ -234,9 +264,11 @@ function inspect(path) {
     if (id) {
       assert(!anchors.has(id), 'Repeated ID ' + id + ' in ' + path);
       anchors.add(id);
-      if (['nav', 'menu', 'theme', 'products'].includes(id)) controls[id] = node;
+      if (['nav', 'menu', 'theme'].includes(id)) controls[id] = node;
     }
-    if (node.attributes['data-alternate']) links.push(node.attributes['data-alternate']);
+    if (node.name === 'nav' && node.attributes.class?.split(' ').includes('topics')) {
+      controls.topics = node;
+    }
     if (src) links.push(src);
     if (href) links.push(href);
     if (node.name !== 'p' && node.name !== 'li') return;
@@ -247,7 +279,44 @@ function inspect(path) {
     );
     assert(!glued, 'Check spacing in ' + path + ' near ' + glued?.[0]);
   });
-  if (!path.startsWith('dist/api/')) checkNavigation(path, controls);
+  if (!path.startsWith('dist/api/')) {
+    checkNavigation(path, controls);
+    assert.equal(anchors.has('catalog'), path === 'dist/index.html', path);
+    if (path === 'dist/index.html') {
+      assert(
+        anchors.has('build-list') &&
+          html.includes('Copy favorites') &&
+          html.includes('Copy build command')
+      );
+      assert.deepEqual(
+        links.filter((href) => href.startsWith(root.pathname + 'plugins/')),
+        catalog.map(({ slug }) => root.pathname + 'plugins/' + slug + '/'),
+        'The directory should list each effect exactly once'
+      );
+    }
+  }
+  if (
+    /^dist\/(?:consolidated\/|meter\/)?(?:start\/|rack\/|developers\/|changelog\/)?index\.html$/.test(
+      path
+    ) &&
+    path !== 'dist/index.html'
+  ) {
+    assert(controls.topics, 'Missing section links in ' + path);
+    const siblings = controls.topics.children.filter((node) => node.name === 'a');
+    const section = path.match(/\/(developers|changelog)\/index\.html$/)?.[1];
+    const prefix = path.match(/^dist\/(meter\/|consolidated\/)/)?.[1] ?? '';
+    const destinations = section
+      ? ['', 'consolidated/', 'meter/'].map((product) => product + section + '/')
+      : [...(prefix ? [prefix] : []), prefix + 'start/', prefix + 'rack/'];
+    assert.deepEqual(
+      siblings.map((a) => a.attributes.href),
+      destinations.map((route) => root.pathname + route),
+      path
+    );
+    const current = siblings.filter((a) => a.attributes['aria-current'] === 'page');
+    assert.equal(current.length, 1, 'Missing current guide in ' + path);
+    assert.equal(current[0].attributes.href, root.pathname + path.slice(5, -'index.html'.length));
+  }
   if (path.endsWith('/start/index.html')) {
     assert(
       links.some((href) => href.endsWith('/releases/latest')),
@@ -271,6 +340,11 @@ for (const file of files) {
   for (const attr of inspect('dist/' + file).links) {
     const link = new URL(attr.replaceAll('&amp;', '&'), page);
     if (link.origin !== root.origin || !link.pathname.startsWith(root.pathname)) continue;
+    assert(!link.searchParams.has('product'), 'Product-specific effect link in ' + file);
+    assert(
+      link.pathname !== root.pathname + 'consolidated/' || !link.searchParams.has('category'),
+      'Category outside the shared directory in ' + file
+    );
     let target = 'dist/' + decodeURIComponent(link.pathname.slice(root.pathname.length));
     if (target.endsWith('/')) target += 'index.html';
     assert(existsSync(target), file + ' links to missing ' + target);

@@ -3,8 +3,9 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { renderMarkdown } from '../src/lib/markdown.ts';
 import { checkGuides } from './check-guides.mjs';
-import { blocks, sections } from '../src/lib/guides.ts';
+import { blocks, guide, sections } from '../src/lib/guides.ts';
 
 test('place only exact, ordered section markers between guide paragraphs', () => {
   const split = (...items) => sections(items, ['patch', 'credits'], 'meter/rack.md');
@@ -21,16 +22,18 @@ test('place only exact, ordered section markers between guide paragraphs', () =>
   assert.throws(() => split(patch, credits, '<!-- other -->'), /Unexpected section/);
 });
 
-test('keep the product and anchor when previewing a shared effect', () => {
+test('share effect and collection links without losing filters or anchors', () => {
   const [link, command] = blocks(
     '[Gain](https://robhanlon22.github.io/rsAirwindows/plugins/purestgain/?product=consolidated#controls)\n\n' +
       '```sh\ncargo xtask package\ncargo xtask verify --gui\n```',
     'consolidated'
   );
-  assert.match(
-    link.html,
-    /href="\/rsAirwindows\/plugins\/purestgain\/\?product=consolidated#controls"/
+  assert.match(link.html, /href="\/rsAirwindows\/plugins\/purestgain\/#controls"/);
+  const [saved] = blocks(
+    '[Saved](https://robhanlon22.github.io/rsAirwindows/consolidated/?category=saved)',
+    'consolidated'
   );
+  assert.match(saved.html, /href="\/rsAirwindows\/\?category=saved"/);
   assert.equal(command.command, 'cargo xtask package\ncargo xtask verify --gui');
 });
 
@@ -72,4 +75,45 @@ test('check unpublished guides with the same markers and renderer as the site', 
   assert.throws(() => checkGuides('suite', dir), /Unexpected HTML/);
   write('rack', 'Missing marker');
   assert.throws(() => checkGuides('suite', dir), /Missing shared section/);
+});
+
+test('separate using Consolidated from installation and share the listening exercises', (t) => {
+  const dir = mkdtempSync(join(tmpdir(), 'consolidated-guide-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const start = (install) =>
+    writeFileSync(
+      join(dir, 'start.md'),
+      [
+        '# Set up Consolidated',
+        '[Listen](#listen) or [mix](#console).',
+        '<!-- downloads -->',
+        '<h2 id="browser">Choose an effect</h2>',
+        install,
+        '<!-- folders -->',
+        '<!-- /folders -->',
+        '<!-- i686 -->',
+        '<!-- listening -->',
+      ].join('\n\n')
+    );
+  const install = '<h2 id="install">Install a plug-in</h2>';
+  start(install);
+  const { lead, after } = guide('consolidated', 'start', dir);
+  assert.match(lead, /href="\/rsAirwindows\/start\/#listen"/);
+  assert.match(lead, /href="\/rsAirwindows\/start\/#console"/);
+  assert.equal(after.usage, '<h2 id="browser">Choose an effect</h2>');
+  assert.equal(after.downloads, install);
+  start('Missing heading');
+  assert.throws(() => guide('consolidated', 'start', dir), /Missing Consolidated/);
+});
+
+test('changelog anchors use the visible version and retain its release link', (t) => {
+  const dir = mkdtempSync(join(tmpdir(), 'manual-changelog-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const file = join(dir, 'CHANGELOG.md');
+  const heading = '## [v122](https://github.com/robhanlon22/rsMeter/releases/tag/v122)\n';
+  writeFileSync(file, '# Changelog\n\n' + heading + '\n' + heading);
+  const result = renderMarkdown(file, 'https://github.com/robhanlon22/rsMeter/', true);
+  assert.match(result, /<h2 id="v122"><a href="[^"]+\/releases\/tag\/v122">v122<\/a>/);
+  assert.match(result, /<h2 id="v122-1">/);
+  assert(!result.includes('<h1'));
 });

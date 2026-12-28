@@ -16,10 +16,6 @@ interface Props {
 const { edition, page } = Astro.props;
 const { title, lead, body, after } = guide(edition, page);
 const setup = page === 'start' && edition === 'consolidated';
-const command =
-  edition === 'suite'
-    ? 'cargo xtask package all --i686 rsPurestGain'
-    : 'cargo xtask package --i686';
 ---
 
 <GuidePage>
@@ -45,7 +41,7 @@ const command =
         <Prose edition={edition} source={after.folders} />
       </PluginFolders>
       <Prose edition={edition} source={after['/folders']} />
-      <HostWidth edition={edition} command={command} />
+      <HostWidth edition={edition} />
       <Prose edition={edition} source={after.i686} />
       {edition === 'suite' && <Listening />}
       {after.listening && <Prose edition={edition} source={after.listening} />}

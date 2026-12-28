@@ -260,13 +260,53 @@ function checkNavigation(path, controls) {
   }
 }
 
+// The individual plug-in guide chooses the effect. Both architectures must
+// build that same effect and offer one copy button per example.
+function checkBuildCommands(path, document) {
+  const commands = [];
+  let section;
+  walkSync(document, (node) => {
+    if (node.type !== ELEMENT_NODE) return;
+    if (node.name === 'h2' || node.name === 'h3') section = node.attributes.id;
+    if (!['build', 'i686'].includes(section) || node.name !== 'div') return;
+    if (!node.attributes.class?.split(' ').includes('command')) return;
+    const pre = node.children.find((child) => child.name === 'pre');
+    const code = pre?.children.find((child) => child.name === 'code');
+    assert(code && node.children.some((child) => child.name === 'button'), path);
+    commands.push([section, code.children.map((text) => text.value).join('')]);
+  });
+  const pkg = 'cargo xtask package';
+  if (path === 'dist/start/index.html') {
+    const effect = catalog.find(({ plugin }) => commands[0]?.[1] === pkg + ' all ' + plugin);
+    assert(effect, 'Build one catalog effect in ' + path);
+    assert.deepEqual(
+      commands,
+      [
+        ['build', pkg + ' all ' + effect.plugin],
+        ['i686', pkg + ' all --i686 ' + effect.plugin],
+      ],
+      path
+    );
+  } else {
+    assert.deepEqual(
+      commands,
+      [
+        ['build', pkg + ' app'],
+        ['i686', pkg + ' --i686'],
+      ],
+      path
+    );
+  }
+}
+
 function inspect(path) {
   if (pages.has(path)) return pages.get(path);
   const html = readFileSync(path, 'utf8');
   const links = [];
   const anchors = new Set();
   const controls = {};
-  walkSync(parse(html), (node) => {
+  const document = parse(html);
+  walkSync(document, (node) => {
     if (node.type !== ELEMENT_NODE) return;
     const { id, src, href } = node.attributes;
     if (id) {
@@ -326,6 +366,7 @@ function inspect(path) {
     assert.equal(current[0].attributes.href, root.pathname + path.slice(5, -'index.html'.length));
   }
   if (path.endsWith('/start/index.html')) {
+    checkBuildCommands(path, document);
     assert(
       links.some((href) => href.endsWith('/releases/latest')),
       'Missing source release in ' + path

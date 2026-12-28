@@ -43,20 +43,18 @@ const suite = key === 'suite';
   </li>
 </ul>
 <p>
-  Open a terminal in the source folder that contains <code>Cargo.toml</code>.{' '}
-  {suite ? (
-    <>
-      Start with one effect, <strong>PurestGain</strong>, to check the level on a track.
-    </>
-  ) : (
-    <>
+  Open a terminal in the source folder that contains <code>Cargo.toml</code>. The first build
+  downloads the libraries it needs.
+</p>
+{!suite && (
+  <>
+    <p>
       Use this command for the standalone app. If you only need the plug-in, skip to the{' '}
       <a href="#install">plug-in build command</a>.
-    </>
-  )}
-</p>
-<Copy command={suite ? 'cargo xtask package all rsPurestGain' : 'cargo xtask package app'} />
-<p>
-  The first build downloads the libraries it needs. Look in <code>dist/</code> for the finished
-  files. You choose which ones to install.
-</p>
+    </p>
+    <Copy command="cargo xtask package app" />
+    <p>
+      The finished app is in <code>dist/</code>.
+    </p>
+  </>
+)}

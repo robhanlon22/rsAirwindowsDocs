@@ -10,8 +10,9 @@ const { key, source } = product(Astro.props.edition);
 
 <h3 id="i686">Build for a 32-bit x86 host</h3>
 <p>
-  On Windows and Linux, match the plug-in to the host process. Use <code>--i686</code> for a 32-bit
-  x86 host even on a 64-bit computer. A 64-bit host that uses 32-bit samples needs the 64-bit build.
+  Your host is the program that loads the plug-in. On Windows and Linux, check which version of that
+  program you run. Use <code>--i686</code> for a 32-bit x86 host even on a 64-bit computer. A 64-bit
+  host needs the 64-bit build even when it uses 32-bit audio samples.
 </p>
 <ul>
   <li>

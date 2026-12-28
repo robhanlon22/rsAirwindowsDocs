@@ -1,9 +1,19 @@
 # rsAirwindowsDocs
 
-The [rsAirwindows manual](https://robhanlon22.github.io/rsAirwindows/) brings
-three projects together. Use the directory to [build individual plug-ins](https://robhanlon22.github.io/rsAirwindows/start/),
-[browse effects in Consolidated](https://robhanlon22.github.io/rsAirwindows/consolidated/),
-or [read a sweep in rsMeter](https://robhanlon22.github.io/rsAirwindows/meter/).
+The [rsAirwindows manual](https://robhanlon22.github.io/rsAirwindows/)
+is a listening guide and reference for the Airwindows effects. Search by
+sound or control name. Each effect has a short listening exercise, its
+controls and signal path, and Chris Johnson’s original Airwindopedia
+entry when available.
+
+- [Individual plug-ins](https://robhanlon22.github.io/rsAirwindows/start/)
+  put each effect in your recording software’s plug-in list. You can
+  chain several on a track and automate them separately.
+- [Consolidated](https://robhanlon22.github.io/rsAirwindows/consolidated/)
+  lets you switch effects in one plug-in or try them on a WAV file in
+  the standalone app.
+- [rsMeter](https://robhanlon22.github.io/rsAirwindows/meter/) shows the
+  level and attack of a stereo signal as it changes over time.
 
 The projects are independent Rust ports of work by
 [Chris Johnson](https://www.airwindows.com/) and
@@ -14,6 +24,10 @@ The projects are independent Rust ports of work by
 [Update a product](#update-a-product) · [Publish](#publish)
 
 ## Preview
+
+This repository builds the website. The three projects supply their
+own guides and screenshots. To check an edit before publishing it,
+[preview a local checkout](#try-an-unpublished-guide).
 
 Use Node.js 26 with npm, `tar`, [rustup](https://rustup.rs/), and the
 [rsAirwindows build tools](https://github.com/robhanlon22/rsAirwindows#build)
@@ -27,13 +41,16 @@ npm run build
 npm run preview
 ```
 
-Open `/rsAirwindows/` at the address Astro prints. By default, the build downloads
-each project’s latest numbered source archive,
-checks their SHA-256 digests, and stages the guides, editor images and
-presets. Cargo exports the catalog and builds the suite’s Rust reference.
-Astro renders the pages and Pagefind indexes them. The
-[final checks](scripts/finish.mjs) follow links into the reference and
-verify anchors, navigation, effect identities and every preset subtype.
+Open `/rsAirwindows/` at the address Astro prints. Search for **Galactic**
+in the local directory. Open **Read full entry** on its effect page
+to check the catalog and the Airwindopedia article together.
+
+By default, the build downloads each project’s latest numbered source
+archive, verifies its SHA-256 digest, and collects the guides, editor
+images, and presets. Cargo exports the catalog and builds the suite’s
+Rust reference. Astro renders the pages and Pagefind indexes them.
+The [final checks](scripts/finish.mjs) follow links into the reference
+and verify anchors, navigation, effect identities, and every preset subtype.
 
 Use `npm run dev` for layout work. Restart after changing guide sources.
 Use the full build for search, license files and the Rust API. If an

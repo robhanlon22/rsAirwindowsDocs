@@ -10,13 +10,13 @@ const suite = key === 'suite';
 
 <h2 id="download">Get the source</h2>
 <p>
-  Download and extract <code>{name}-N.tar.gz</code> from the{' '}
-  <a href={repo + '/releases/latest'}>latest source release</a>. <code>N</code> is the build number
-  from this project’s main branch.
+  You build {name} on your computer. Download <code>{name}-N.tar.gz</code> from the{' '}
+  <a href={repo + '/releases/latest'}>latest source release</a> and extract it. <code>N</code> is
+  this project’s build number.
 </p>
 <p>
-  You can also clone the <a href={repo}>repository</a>. Git checkouts and GitHub’s automatic
-  source archives report build <code>0</code>.
+  If you prefer Git, clone the <a href={repo}>repository</a> instead. A Git checkout or GitHub’s
+  automatic source archive reports build <code>0</code>.
 </p>
 <Copy command={`git clone ${repo}.git\ncd ${name}`} label="Copy Git commands" />
 
@@ -43,11 +43,20 @@ const suite = key === 'suite';
   </li>
 </ul>
 <p>
-  From the folder containing <code>Cargo.toml</code>, build{' '}
-  {suite ? 'one effect' : 'the standalone app'}.
+  Open a terminal in the source folder that contains <code>Cargo.toml</code>.{' '}
+  {suite ? (
+    <>
+      Start with one effect, <strong>PurestGain</strong>, to check the level on a track.
+    </>
+  ) : (
+    <>
+      Use this command for the standalone app. If you only need the plug-in, skip to the{' '}
+      <a href="#install">plug-in build command</a>.
+    </>
+  )}
 </p>
 <Copy command={suite ? 'cargo xtask package all rsPurestGain' : 'cargo xtask package app'} />
 <p>
-  The first build fetches the locked dependencies. The output goes in <code>dist/</code>.
-  Your plug-in folders stay untouched.
+  The first build downloads the libraries it needs. Look in <code>dist/</code> for the finished
+  files. You choose which ones to install.
 </p>

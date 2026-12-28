@@ -2,7 +2,7 @@
 import Manual from '../../layouts/Manual.astro';
 import Save from '../../components/Save.astro';
 import Copy from '../../components/Copy.astro';
-import { build, launch } from '../../lib/commands';
+import { build, launch, offlineTest } from '../../lib/commands';
 import { effects, url, repo, page, moreLike, mention, type Entry } from '../../lib/manual';
 import { product } from '../../lib/products';
 import '../../styles/effect.css';
@@ -16,6 +16,7 @@ interface Props {
 }
 const { effect: e } = Astro.props;
 const related = moreLike(e);
+const test = offlineTest(e.name);
 const [opening, ...article] = e.article.replace(/^# /, '').split(/\n\s*\n/);
 const consolidated = product('consolidated');
 const preview = consolidated.url('screens/' + e.name + '.png');
@@ -57,9 +58,7 @@ function value(text: string, p: Entry['params'][number]) {
     <div class="detail">
       <div class="reading">
         <section>
-          <h2>
-            {['DCVoltage', 'DitherFloat'].includes(e.name) ? 'Offline test' : 'What to listen for'}
-          </h2>
+          <h2>{test ? 'Offline test' : 'What to listen for'}</h2>
           <p>
             {e.guide.split(/(\brs[A-Za-z0-9]+\b)/g).map((word) => {
               const target = mention(word);
@@ -137,8 +136,8 @@ function value(text: string, p: Entry['params'][number]) {
             </table>
           ) : (
             <p>
-              This effect has no controls of its own. In Consolidated, use Input and Output for
-              level matching.
+              This effect has no controls of its own. In Consolidated, use <strong>Input</strong>{' '}
+              and <strong>Output</strong> to match the level with bypass.
             </p>
           )}
         </section>
@@ -146,7 +145,10 @@ function value(text: string, p: Entry['params'][number]) {
           <section>
             <h2>Original Airwindows AU settings</h2>
             <p>{e.auStart}</p>
-            <p>Choose the preset for the plug-in you loaded.</p>
+            <p>
+              Start with the factory settings and enter the values above in any format. On macOS you
+              can also load the preset for the plug-in and Audio Unit version you opened.
+            </p>
             <ul class="preset-links">
               <li>
                 {e.plugin}{' '}
@@ -231,13 +233,22 @@ function value(text: string, p: Entry['params'][number]) {
           </dl>
           <details>
             <summary>Build this plug-in</summary>
+            {test && (
+              <p>Disconnect the track from all outputs and sends before inserting this plug-in.</p>
+            )}
+            <p>
+              In the <a href={url('start/#download')}>rsAirwindows source folder</a>, run this
+              command to build {e.plugin} for CLAP and VST3, plus AUv2 on macOS.
+            </p>
             <Copy command={build([e.plugin])} />
-            <a class="resource" href={url('start/')}>
-              Build and install guide
+            <a class="resource" href={url('start/#install')}>
+              Install the plug-in
             </a>
-            <a class="resource" href={url('rack/')}>
-              Patch {e.plugin} in VCV Rack
-            </a>
+            {!test && (
+              <a class="resource" href={url('rack/')}>
+                Patch {e.plugin} in VCV Rack
+              </a>
+            )}
           </details>
         </section>
         <section id="consolidated">
@@ -263,17 +274,45 @@ function value(text: string, p: Entry['params'][number]) {
             </div>
           </dl>
           <details>
-            <summary>Open in Consolidated</summary>
-            <Copy command={launch(e.name)} />
-            <a class="resource" href={consolidated.url('#browser')}>
-              Choose an effect
-            </a>
-            <a class="resource" href={consolidated.url('start/')}>
-              Build and install Consolidated
-            </a>
-            <a class="resource" href={consolidated.url('rack/')}>
-              Use in VCV Rack
-            </a>
+            <summary>{test ? 'Test offline in Consolidated' : 'Open in Consolidated'}</summary>
+            {test ? (
+              <>
+                <p>
+                  <strong>Never play the test output.</strong> In the{' '}
+                  <a href={consolidated.url('start/#download')}>Consolidated source folder</a>, put
+                  a 48 kHz WAV of silence named <code>silence.wav</code>. This command writes a new
+                  file without opening an audio device.
+                </p>
+                <Copy command={test} />
+                <a class="resource" href={consolidated.url('#render')}>
+                  Render settings
+                </a>
+              </>
+            ) : (
+              <>
+                <p>
+                  In the <a href={consolidated.url('#browser')}>browser</a>, choose{' '}
+                  <strong>All effects</strong>, press <kbd>/</kbd>, and search for {e.name}.
+                  {!e.compatible && (
+                    <>
+                      {' '}
+                      Turn off <strong>Mono-compatible only</strong> if the effect is hidden.
+                    </>
+                  )}
+                </p>
+                <p>
+                  To start the app with {e.name} selected, run this command from the{' '}
+                  <a href={consolidated.url('start/#download')}>Consolidated source folder</a>.
+                </p>
+                <Copy command={launch(e.name)} />
+                <a class="resource" href={consolidated.url('start/')}>
+                  Build and install Consolidated
+                </a>
+                <a class="resource" href={consolidated.url('rack/')}>
+                  Use in VCV Rack
+                </a>
+              </>
+            )}
           </details>
         </section>
         <section>
@@ -315,7 +354,7 @@ function value(text: string, p: Entry['params'][number]) {
           </a>
           {e.changes.length > 0 && (
             <a class="resource" href={repo + '/blob/main/validation/PROVENANCE.md'}>
-              Fix provenance
+              History of audio changes
             </a>
           )}
         </section>

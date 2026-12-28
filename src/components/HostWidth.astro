@@ -2,7 +2,6 @@
 import Copy from './Copy.astro';
 import { product, type Product } from '../lib/products';
 interface Props {
-  command: string;
   edition: Product;
 }
 const { key, source } = product(Astro.props.edition);
@@ -25,10 +24,10 @@ const { key, source } = product(Astro.props.edition);
     and graphics libraries.
   </li>
 </ul>
-<Copy command={Astro.props.command} />
+{key !== 'suite' && <Copy command="cargo xtask package --i686" />}
 <p>
-  Copy the plug-ins from <code>dist/i686/</code>. If you use both builds, put them in separate scan
-  folders so your host sees one copy of each plug-in. See the{' '}
+  The 32-bit plug-ins go in <code>dist/i686/</code>. If you use both builds, put them in separate
+  scan folders so your host sees one copy of each plug-in. See the{' '}
   <a href={source('CONTRIBUTING.md') + '#32-bit-hosts'}>32-bit build instructions</a> for
   dependencies and checks.
   {key !== 'suite' && ' The standalone app is included in the 64-bit build.'}

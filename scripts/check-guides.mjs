@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { blocks, guide } from '../src/lib/guides.ts';
-import { checkPreview } from './preview.mjs';
+import { checkPreview, galacticHeight } from './preview.mjs';
 
 // A product PR supplies only Markdown and screenshots. It never overrides
 // the release pins used to build and publish the complete site.
@@ -22,7 +22,10 @@ export function checkGuides(product, directory) {
     const screens = join(directory, 'screens');
     const files = readdirSync(screens);
     assert(files.includes('Galactic.png'), 'Missing Galactic preview');
-    for (const file of files) checkPreview(join(screens, file), 1200, 750, images);
+    for (const file of files) {
+      const path = join(screens, file);
+      checkPreview(path, 1200, file === 'Galactic.png' ? galacticHeight(path) : 750, images);
+    }
   }
 }
 

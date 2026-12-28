@@ -1,0 +1,47 @@
+---
+import GuidePage from '../../layouts/GuidePage.astro';
+import Manual from '../../layouts/Manual.astro';
+import SectionLinks from '../../components/SectionLinks.astro';
+import { renderMarkdown } from '../../lib/markdown';
+import { product, products, type Product } from '../../lib/products';
+
+export function getStaticPaths() {
+  return products.map((edition) => ({
+    params: { product: edition === 'suite' ? undefined : edition },
+    props: { edition },
+  }));
+}
+interface Props {
+  edition: Product;
+}
+const { edition } = Astro.props;
+const current = product(edition);
+const notes = renderMarkdown(
+  '.cache/guide/' + edition + '/CHANGELOG.md',
+  current.source('CHANGELOG.md'),
+  true
+);
+---
+
+<Manual
+  title="Changelog"
+  section="Changelog"
+  edition={edition}
+  description={'Changes to ' + current.name + ' from the published source release.'}
+>
+  <GuidePage>
+    <Fragment slot="title">
+      <h1>Changelog</h1>
+      <SectionLinks edition={edition} section="changelog" />
+      {edition === 'suite' && (
+        <p>
+          <a href="#audio-safety-and-automation">Automation</a>,{' '}
+          <a href="#audio-corrections">audio corrections</a>,{' '}
+          <a href="#one-sample-lookahead">one-sample lookahead</a> and{' '}
+          <a href="#host-behavior">host behavior</a>
+        </p>
+      )}
+    </Fragment>
+    <Fragment set:html={notes} />
+  </GuidePage>
+</Manual>

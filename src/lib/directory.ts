@@ -16,8 +16,8 @@ const clear = element('clear');
 const message = element('message');
 const filters = document.querySelectorAll<HTMLButtonElement>('[data-filter]');
 const buildList = element('build-list');
+const [buildCommand, favoriteLines] = buildList.querySelectorAll('.command code');
 const browser = document.querySelector<HTMLElement>('.browser')!;
-const consolidated = browser.dataset.edition === 'consolidated';
 const guideResults = element('guide-results');
 const guideLinks = guideResults.querySelectorAll<HTMLElement>('[data-guide-link]');
 const normalize = (term: string) => term.toLowerCase().replace(/[^a-z0-9]+/g, '');
@@ -109,7 +109,7 @@ function update(writeURL = true) {
   }
   clear.hidden = !query.value;
   document.querySelector('kbd')!.hidden = !!query.value;
-  query.placeholder = notes.checked ? 'Effect or listening note' : 'Name, sound or control';
+  query.placeholder = notes.checked ? 'Effect, guide or Airwindopedia' : 'Name, sound or control';
   for (const button of filters) {
     button.setAttribute('aria-pressed', String(button.dataset.filter === selected));
     if (button.dataset.filter === 'saved')
@@ -137,16 +137,9 @@ function update(writeURL = true) {
   collection.textContent = context;
   collection.hidden = !context;
   buildList.hidden = selected !== 'saved' || savedNames.length === 0;
-  if (!buildList.hidden)
-    buildList.querySelector('code')!.textContent = consolidated
-      ? favorites(savedNames)
-      : build(savedNames);
-
-  // Switching directories should keep a search or a saved selection intact.
-  for (const link of document.querySelectorAll<HTMLAnchorElement>(
-    '#products [data-edition]:not([data-edition="meter"])'
-  )) {
-    link.search = location.search;
+  if (!buildList.hidden) {
+    buildCommand.textContent = build(savedNames);
+    favoriteLines.textContent = favorites(savedNames);
   }
 
   function render(matches = new Set<string>(), matchedGuides = new Set<string>()) {
@@ -172,7 +165,7 @@ function update(writeURL = true) {
     const label = filter.selectedOptions[0].text;
     const effectLabel = selected
       ? label + ' (' + count + ')'
-      : count + (consolidated ? ' effect' : ' plug-in') + (count === 1 ? '' : 's');
+      : count + ' effect' + (count === 1 ? '' : 's');
     const guideLabel = guideCount + (guideCount === 1 ? ' guide' : ' guides');
     element('count').textContent = !guideCount
       ? effectLabel
@@ -184,9 +177,7 @@ function update(writeURL = true) {
     empty.hidden = count + guideCount > 0;
     empty.querySelector('h2')!.textContent = emptySaved ? 'Your list is empty' : 'No matches';
     empty.querySelector('p')!.textContent = emptySaved
-      ? consolidated
-        ? 'Bookmark an effect to copy it to Favorites.'
-        : 'Bookmark a plug-in to add it to your build list.'
+      ? 'Save an effect to build it separately or add it to Consolidated favorites.'
       : 'Try a different effect, control or category.';
   }
   render();

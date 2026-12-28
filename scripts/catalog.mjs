@@ -45,6 +45,7 @@ for (const [key, path] of Object.entries(roots)) {
   for (const page of pages) {
     copyFileSync(join(path, 'docs/manual', page + '.md'), join(folder, page + '.md'));
   }
+  copyFileSync(join(path, 'CHANGELOG.md'), join(folder, 'CHANGELOG.md'));
   const assets = key === 'suite' ? publicDir : join(publicDir, key);
   mkdirSync(assets, { recursive: true });
   copyFileSync(join(path, 'LICENSE'), join(assets, 'LICENSE.txt'));
@@ -54,7 +55,6 @@ for (const [key, path] of Object.entries(roots)) {
   }
 }
 writeFileSync(join(publicDir, 'sources.json'), JSON.stringify(versions, null, 2) + '\n');
-copyFileSync(join(suite, 'CHANGELOG.md'), '.cache/CHANGELOG.md');
 copyFileSync(join(meter, 'docs/manual/rsMeter.png'), join(publicDir, 'meter/rsMeter.png'));
 for (const asset of ['screens', 'presets']) {
   cpSync(join(consolidated, 'docs/manual', asset), join(publicDir, 'consolidated', asset), {

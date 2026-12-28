@@ -4,6 +4,7 @@ import Copy from './Copy.astro';
 import Manual from '../layouts/Manual.astro';
 import { product, type Product } from '../lib/products';
 import { renderMarkdown } from '../lib/markdown';
+import SectionLinks from './SectionLinks.astro';
 import Prose from './Prose.astro';
 import { guide } from '../lib/guides';
 
@@ -26,12 +27,12 @@ const routing =
   title="VCV Rack"
   edition={edition}
   guide={edition === 'suite' ? 'rack/' : `${edition}/rack/`}
-  section="VCV Rack"
   description={description}
 >
   <GuidePage>
     <Fragment slot="title">
       <h1>{title}</h1>
+      <SectionLinks edition={edition} />
       <p set:html={lead} />
     </Fragment>
     <Prose edition={edition} source={body} />

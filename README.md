@@ -2,7 +2,7 @@
 
 The [rsAirwindows manual](https://robhanlon22.github.io/rsAirwindows/) brings
 three projects together. Use the directory to [build individual plug-ins](https://robhanlon22.github.io/rsAirwindows/start/),
-[browse effects in Consolidated](https://robhanlon22.github.io/rsAirwindows/consolidated/start/),
+[browse effects in Consolidated](https://robhanlon22.github.io/rsAirwindows/consolidated/),
 or [read a sweep in rsMeter](https://robhanlon22.github.io/rsAirwindows/meter/).
 
 The projects are independent Rust ports of work by
@@ -76,10 +76,15 @@ and release independently.
 | Product links, appearance and section navigation | [Header](src/layouts/Manual.astro), [guide layout](src/layouts/GuidePage.astro) and [shared styles](src/styles/global.css) |
 | Directory, search labels and effect pages | [Directory](src/components/Directory.astro), [routes](src/lib/products.ts) and [effect template](src/pages/plugins/%5Bslug%5D.astro) |
 
-Compare [PurestGain](https://robhanlon22.github.io/rsAirwindows/plugins/purestgain/)
-with [the same effect in Consolidated](https://robhanlon22.github.io/rsAirwindows/plugins/purestgain/?product=consolidated).
-One page describes the controls and signal path. The query selects
-the product’s navigation, plug-in identity, commands and preset links.
+### How readers find a page
+
+| Task | Route | What belongs here |
+| --- | --- | --- |
+| Look up a sound | [Effects](https://robhanlon22.github.io/rsAirwindows/) → [PurestGain](https://robhanlon22.github.io/rsAirwindows/plugins/purestgain/) | One page per effect, including the listening exercise, Chris Johnson’s Airwindopedia entry when available, controls and signal path. Keep plug-in IDs, commands and presets distinct. |
+| Install or use a product | **Individual plug-ins**, **Consolidated** or **Meter** | Product instructions, setup and VCV Rack 2. Consolidated’s `start.md` supplies both the editor guide and setup. The install heading separates usage from installation. |
+| Find a Rust API or test procedure | **Developers** → product | Each project’s developer guide and link to its Rust reference. |
+| Check what changed | **Changelog** → product | The `CHANGELOG.md` in the same numbered archive as that product’s guide. |
+
 The [offline browser](https://github.com/robhanlon22/rsAirwindows/tree/main/manual)
 uses the same editorial data. Shipping new text in Consolidated’s offline
 browser requires updating that app’s rsAirwindows dependency.
@@ -157,12 +162,13 @@ Remove it to follow the latest releases again.
 
 1. Search for `Madoggy`, bookmark it, and open **Saved**. With just that
    effect saved, the command should be `cargo xtask package all rsMadoggy`.
-2. Switch to Consolidated. **Saved** should offer `favorite=Madoggy`
-   for `browser.txt`. Open a console page and check the desk image,
-   launch command, and link back to the individual plug-in.
-3. Search for `schematic` with **Search notes** on. Try `ribbon` to
-   find the Meter guide. Open **Developers** in each product and follow
-   the link to its Rust API.
+2. In that same list, **Use in Consolidated** should offer
+   `favorite=Madoggy` for `browser.txt`. Open a console page and check
+   the desk image, build command and launch command.
+3. Search for `schematic` with **Search notes** on. Open a result and
+   expand the Airwindopedia entry. Try `ribbon` to find the Meter guide.
+   In **Developers**, select each product and follow its Rust API link.
+   In **Changelog**, check the same three products against their releases.
 4. At 320, 360, 768, and 1,440 pixels wide, reload each product with
    JavaScript disabled and again with scripts blocked. Tab to
    **Developers** and follow it. Try a tap. Check that the links fit,

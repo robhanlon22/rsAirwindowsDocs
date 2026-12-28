@@ -3,10 +3,11 @@ import GuidePage from '../layouts/GuidePage.astro';
 import Downloads from './Downloads.astro';
 import PluginFolders from './PluginFolders.astro';
 import HostWidth from './HostWidth.astro';
+import SectionLinks from './SectionLinks.astro';
 import Listening from './Listening.astro';
 import Prose from './Prose.astro';
 import { guide } from '../lib/guides';
-import type { Product } from '../lib/products';
+import { product, type Product } from '../lib/products';
 
 interface Props {
   edition: Product;
@@ -14,6 +15,7 @@ interface Props {
 }
 const { edition, page } = Astro.props;
 const { title, lead, body, after } = guide(edition, page);
+const setup = page === 'start' && edition === 'consolidated';
 const command =
   edition === 'suite'
     ? 'cargo xtask package all --i686 rsPurestGain'
@@ -22,10 +24,18 @@ const command =
 
 <GuidePage>
   <Fragment slot="title">
-    <h1>{title}</h1>
-    <p set:html={lead} />
+    <h1>{page === 'start' && edition === 'suite' ? 'Individual plug-ins' : title}</h1>
+    <SectionLinks edition={edition} section={page === 'developers' ? 'developers' : undefined} />
+    {setup ? (
+      <p>
+        Build the app to <a href={product(edition).url('#app')}>play a WAV</a> or{' '}
+        <a href="#install">install a plug-in</a> to switch effects on a track.
+      </p>
+    ) : (
+      <p set:html={lead} />
+    )}
   </Fragment>
-  <Prose edition={edition} source={body} />
+  {!setup && <Prose edition={edition} source={body} />}
   {page === 'start' && (
     <>
       <Downloads edition={edition} />
@@ -36,12 +46,8 @@ const command =
       <Prose edition={edition} source={after['/folders']} />
       <HostWidth edition={edition} command={command} />
       <Prose edition={edition} source={after.i686} />
-      {edition !== 'meter' && (
-        <>
-          <Listening consolidated={edition === 'consolidated'} />
-          <Prose edition={edition} source={after.listening} />
-        </>
-      )}
+      {edition === 'suite' && <Listening />}
+      {after.listening && <Prose edition={edition} source={after.listening} />}
     </>
   )}
 </GuidePage>

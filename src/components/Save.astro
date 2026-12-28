@@ -2,16 +2,18 @@
 import { Bookmark } from '@lucide/astro';
 interface Props {
   name: string;
+  label: string;
   showLabel?: boolean;
 }
-const { name, showLabel } = Astro.props;
+const { name, label, showLabel } = Astro.props;
 ---
 
 <button
   data-save={name}
+  data-label={label}
   class={showLabel ? 'button save' : 'icon save'}
-  aria-label={'Save ' + name}
-  title={'Save ' + name}
+  aria-label={'Save ' + label}
+  title={'Save ' + label}
   aria-pressed="false"
 >
   <Bookmark size={18} />
@@ -26,10 +28,11 @@ const { name, showLabel } = Astro.props;
       const name = btn.dataset.save!;
       const on = saved.has(name);
       btn.setAttribute('aria-pressed', String(on));
-      btn.title = on ? 'Remove ' + name + ' from saved' : 'Save ' + name;
+      const label = btn.dataset.label!;
+      btn.title = on ? 'Remove ' + label + ' from saved' : 'Save ' + label;
       btn.setAttribute('aria-label', btn.title);
-      const label = btn.querySelector('span');
-      if (label) label.textContent = on ? 'Saved' : 'Save';
+      const caption = btn.querySelector('span');
+      if (caption) caption.textContent = on ? 'Saved' : 'Save';
     });
   }
   buttons.forEach((btn) => (btn.onclick = () => toggleSaved(btn.dataset.save!)));

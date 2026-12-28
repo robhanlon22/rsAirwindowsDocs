@@ -266,7 +266,18 @@ li.entry:hover {
 #empty p {
   margin: 6px 0 12px;
 }
-#build-list h2,
+#build-list details {
+  border-bottom: 1px solid var(--line);
+}
+#build-list summary {
+  color: var(--primary);
+  cursor: pointer;
+  font-weight: 600;
+  padding: 10px 0;
+}
+#build-list .command {
+  margin-bottom: 16px;
+}
 #guide-results h2 {
   font-size: 1.03rem;
 }

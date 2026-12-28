@@ -7,17 +7,19 @@ export function renderMarkdown(path: string, source: string, omitTitle = false) 
   const ids = new Set<string>();
   const markdown = new Marked({
     renderer: {
-      heading({ depth, text, tokens }) {
+      heading({ depth, tokens }) {
         // Preserve GitHub-style links between sections, including duplicate headings.
         if (depth === 1 && omitTitle) return '';
-        const base = text
+        const title = this.parser.parseInline(tokens);
+        const base = title
+          .replace(/<[^>]*>/g, '')
           .toLowerCase()
           .replace(/[^\p{L}\p{N} _-]/gu, '')
           .replaceAll(' ', '-');
         let id = base;
         for (let n = 1; ids.has(id); n++) id = base + '-' + n;
         ids.add(id);
-        return `<h${depth} id="${id}">${this.parser.parseInline(tokens)}</h${depth}>\n`;
+        return `<h${depth} id="${id}">${title}</h${depth}>\n`;
       },
     },
     walkTokens(token) {

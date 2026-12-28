@@ -3,6 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { renderMarkdown } from '../src/lib/markdown.ts';
 import { checkGuides } from './check-guides.mjs';
 import { blocks, guide, sections } from '../src/lib/guides.ts';
 
@@ -103,4 +104,16 @@ test('separate using Consolidated from installation and share the listening exer
   assert.equal(after.downloads, install);
   start('Missing heading');
   assert.throws(() => guide('consolidated', 'start', dir), /Missing Consolidated/);
+});
+
+test('changelog anchors use the visible version and retain its release link', (t) => {
+  const dir = mkdtempSync(join(tmpdir(), 'manual-changelog-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const file = join(dir, 'CHANGELOG.md');
+  const heading = '## [v122](https://github.com/robhanlon22/rsMeter/releases/tag/v122)\n';
+  writeFileSync(file, '# Changelog\n\n' + heading + '\n' + heading);
+  const result = renderMarkdown(file, 'https://github.com/robhanlon22/rsMeter/', true);
+  assert.match(result, /<h2 id="v122"><a href="[^"]+\/releases\/tag\/v122">v122<\/a>/);
+  assert.match(result, /<h2 id="v122-1">/);
+  assert(!result.includes('<h1'));
 });

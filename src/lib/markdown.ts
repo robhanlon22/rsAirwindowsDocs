@@ -11,8 +11,8 @@ export function renderMarkdown(path: string, source: string, omitTitle = false) 
         // Preserve GitHub-style links between sections, including duplicate headings.
         if (depth === 1 && omitTitle) return '';
         const title = this.parser.parseInline(tokens);
-        const base = title
-          .replace(/<[^>]*>/g, '')
+        const base = this.parser
+          .parseInline(tokens, this.parser.textRenderer)
           .toLowerCase()
           .replace(/[^\p{L}\p{N} _-]/gu, '')
           .replaceAll(' ', '-');

@@ -31,7 +31,7 @@ const groups = [
     count: effects.filter((e) => e.parent).length,
   },
   { label: 'Saved', value: 'saved', count: 0 },
-];
+].filter(({ value, count }) => value !== 'variants' || count > 0);
 const types = categories.map((label) => ({
   label,
   value: label,

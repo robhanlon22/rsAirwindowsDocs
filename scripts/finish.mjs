@@ -203,6 +203,14 @@ const files = [
   'meter/developers/index.html',
   'meter/changelog/index.html',
   ...catalog.map(({ slug }) => 'plugins/' + slug + '/index.html'),
+  ...['cliponly3mod', 'madoggy', 'slew4mod']
+    .filter((slug) => !catalog.some((e) => e.slug === slug))
+    .map((slug) => {
+      const path = 'plugins/' + slug + '/index.html';
+      const html = readFileSync('dist/' + path, 'utf8');
+      assert(html.includes('https://github.com/robhanlon22/rsAirwindowsPlus'), path);
+      return path;
+    }),
 ];
 // Inspect actual elements, including external script sources. Text embedded
 // in a script or style is not part of the page's links or visible prose.

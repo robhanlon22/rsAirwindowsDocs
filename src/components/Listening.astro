@@ -17,24 +17,22 @@ const stages = [
 
 <h2 id="listen">Listen for changes in attack and bass</h2>
 <p>
-  Try Slew4Mod to soften a sharp attack or Madoggy to change the weight of a bass line. In{' '}
+  Try Slew4 to soften a sharp attack or Mackity to change the weight of a bass line. In{' '}
   <a href={product('consolidated').url('#browser')}>Consolidated</a>, choose{' '}
   <strong>All effects</strong> and search by name. For individual plug-ins, build and{' '}
   <a href="#install">install</a> both effects. Match levels before comparing with bypass.
 </p>
-<Copy command={build(['rsSlew4Mod', 'rsMadoggy'])} />
+<Copy command={build(['rsSlew4', 'rsMackity'])} />
 <ul>
   <li>
-    Loop bright hi-hats through <a href={plugin('Slew4Mod')}>Slew4Mod</a>. Switch{' '}
+    Loop bright hi-hats through <a href={plugin('Slew4')}>Slew4</a>. Switch{' '}
     <strong>Slew Reduction</strong> between 50% and 0%. Listen for a softer attack. At zero you hear
     the dry signal with the same delay.
   </li>
   <li>
-    Play a bass line through <a href={plugin('Madoggy')}>Madoggy</a> at a low monitoring level.
+    Play a bass line through <a href={plugin('Mackity')}>Mackity</a> at a low monitoring level.
     Raise <strong>Input Trim</strong> gradually and lower <strong>Output Pad</strong> to match
-    bypass. Switch <strong>Input Circuit</strong> from 1202 to Mackity and compare the lowest notes.
-    Stop playback before changing <strong>Oversampling</strong> so the host can adjust for latency.
-    In CLAP, the new setting takes effect when the host reactivates the plug-in.
+    bypass. Compare the edge of the pick with the sustained bass note as you raise the drive.
   </li>
 </ul>
 

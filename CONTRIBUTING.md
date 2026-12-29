@@ -145,10 +145,10 @@ Remove it to follow the latest releases again.
 
 ### Check the result
 
-1. Search for `Madoggy`, bookmark it, and open **Saved**. With just that
-   effect saved, the command should be `cargo xtask package all rsMadoggy`.
+1. Search for `Mackity`, bookmark it, and open **Saved**. With just that
+   effect saved, the command should be `cargo xtask package all rsMackity`.
 2. In that same list, **Use in Consolidated** should offer
-   `favorite=Madoggy` for `browser.txt`. Open a console page and check
+   `favorite=Mackity` for `browser.txt`. Open a console page and check
    the desk image, build command and launch command.
 3. Search for `schematic` with **Search notes** on. Open a result and
    expand the Airwindopedia entry. Try `ribbon` to find the Meter guide.

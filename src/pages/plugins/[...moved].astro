@@ -1,0 +1,41 @@
+---
+import Manual from '../../layouts/Manual.astro';
+import { effects, page } from '../../lib/manual';
+
+// Older suite releases still generate their original effect pages.
+export function getStaticPaths() {
+  const moved = [
+    ['ClipOnly3Mod', 'ClipOnly3'],
+    ['Madoggy', 'Mackity'],
+    ['Slew4Mod', 'Slew4'],
+  ];
+  return moved
+    .filter(([name]) => !effects.some((e) => e.name === name))
+    .map(([name, parent]) => {
+      const original = effects.find((e) => e.name === parent);
+      if (!original) throw new Error('Missing parent for ' + name);
+      return {
+        params: { moved: name.toLowerCase() },
+        props: { name, parent, href: page(original) },
+      };
+    });
+}
+
+const { name, parent, href } = Astro.props;
+---
+
+<Manual title={name} description={'Find rs' + name + ' in rsAirwindowsPlus.'} section="Effects">
+  <article class="article">
+    <h1>rs{name} has moved</h1>
+    <p>
+      Get this variant from <a href="https://github.com/robhanlon22/rsAirwindowsPlus"
+        >rsAirwindowsPlus</a
+      >. To recall a session that uses it inside Consolidated, build Consolidated with the{' '}
+      <code>plus</code> feature. Keep your previous installation until you have verified the session.
+    </p>
+    <p>
+      The original <a href={href}>rs{parent}</a> remains in the suite. It has its own plug-in ID
+      and sound.
+    </p>
+  </article>
+</Manual>

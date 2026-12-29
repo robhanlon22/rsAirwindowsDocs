@@ -185,6 +185,9 @@ console.log('Verified', catalog.length, 'plug-in pages and', sourceLinks, 'Rust 
 // Check the HTML that Pages will serve, including links into the Rust reference.
 // Reading every generated effect page also catches a moved public asset or slug.
 const root = new URL('/rsAirwindows/', 'https://robhanlon22.github.io');
+const moved = ['cliponly3mod', 'madoggy', 'slew4mod']
+  .filter((slug) => !catalog.some((e) => e.slug === slug))
+  .map((slug) => 'plugins/' + slug + '/index.html');
 const files = [
   'index.html',
   '404.html',
@@ -203,14 +206,7 @@ const files = [
   'meter/developers/index.html',
   'meter/changelog/index.html',
   ...catalog.map(({ slug }) => 'plugins/' + slug + '/index.html'),
-  ...['cliponly3mod', 'madoggy', 'slew4mod']
-    .filter((slug) => !catalog.some((e) => e.slug === slug))
-    .map((slug) => {
-      const path = 'plugins/' + slug + '/index.html';
-      const html = readFileSync('dist/' + path, 'utf8');
-      assert(html.includes('https://github.com/robhanlon22/rsAirwindowsPlus'), path);
-      return path;
-    }),
+  ...moved,
 ];
 // Inspect actual elements, including external script sources. Text embedded
 // in a script or style is not part of the page's links or visible prose.
@@ -337,6 +333,9 @@ function inspect(path) {
   });
   if (!path.startsWith('dist/api/')) {
     checkNavigation(path, controls);
+    if (moved.some((page) => path === 'dist/' + page)) {
+      assert(links.some((url) => url === 'https://github.com/robhanlon22/rsAirwindowsPlus'), path);
+    }
     assert.equal(anchors.has('catalog'), path === 'dist/index.html', path);
     if (path === 'dist/index.html') {
       assert(

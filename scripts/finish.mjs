@@ -12,6 +12,22 @@ const escapeText = (text) =>
     .replaceAll("'", '&#39;')
     .replaceAll('"', '&quot;');
 const catalog = JSON.parse(readFileSync('.cache/catalog.json', 'utf8'));
+const root = new URL('/rsAirwindows/', 'https://robhanlon22.github.io');
+const suiteRepo = 'https://github.com/robhanlon22/rsAirwindows';
+const app = 'cargo run --locked --release -p rs-consolidated-app';
+const plusSlugs = catalog.filter((e) => e.plus).map((e) => e.slug);
+const plusGuides = ['plus/', 'plus/developers/'];
+// The three original variant URLs must resolve to full Plus effect pages again.
+for (const slug of [
+  'cliponly3mod',
+  'madoggy',
+  'slew4mod',
+  'texturekalman',
+  'texturephase',
+  'spectralruin',
+]) {
+  assert(plusSlugs.includes(slug), 'Missing Plus effect ' + slug);
+}
 const presetBlobs = new Set();
 const assets = new Set();
 const images = new Set();
@@ -20,9 +36,13 @@ function checkImage(path, width, height) {
   assets.add(path);
 }
 const icons = new Set();
-for (const prefix of ['', 'consolidated/', 'meter/']) {
+// The individual suite and Plus builds share their host artwork.
+const plusIcons = new Set();
+const products = ['', 'consolidated/', 'plus/', 'meter/'];
+for (const prefix of products) {
   for (const mode of ['light', 'dark']) {
-    checkPreview('dist/' + prefix + 'icon-' + mode + '.png', 180, 180, icons);
+    const path = 'dist/' + prefix + 'icon-' + mode + '.png';
+    checkPreview(path, 180, 180, prefix === 'plus/' ? plusIcons : icons);
   }
 }
 const height = galacticHeight('dist/consolidated/screens/Galactic.png');
@@ -45,6 +65,7 @@ for (const {
   slug,
   name,
   plugin,
+  plus,
   id,
   module,
   signalPath,
@@ -57,11 +78,34 @@ for (const {
   console: desk,
 } of catalog) {
   const html = readFileSync('dist/plugins/' + slug + '/index.html', 'utf8');
-  assert(html.includes(plugin), 'Missing ' + plugin);
+  const native = html.match(/<section id="plugin">[\s\S]*?<\/section>/)?.[0];
+  assert(native?.includes(plugin), 'Missing ' + plugin);
+  const build = 'cargo xtask package all' + (plus ? '' : ' ' + plugin);
   assert(
-    html.includes('CLAP / VST3') && html.includes('cargo xtask package all ' + plugin),
+    native.includes('CLAP / VST3') && native.includes('<code>' + build + '</code>'),
     'Missing native formats or build command for ' + plugin
   );
+  const setup = root.pathname + (plus ? 'plus/' : 'start/');
+  for (const anchor of ['download', 'install', 'lv2']) {
+    assert(
+      native.includes('href="' + setup + '#' + anchor + '"'),
+      'Check ' + anchor + ' for ' + plugin
+    );
+  }
+  if (plus) {
+    assert(native.includes('AUv2 (macOS)') && native.includes('LV2</a> (Linux)'), slug);
+    assert(
+      !native.includes('AUv3') && !native.includes('VCV Rack'),
+      'Check Plus formats for ' + plugin
+    );
+    assert(html.includes('href="/rsAirwindows/?category=plus"'), slug);
+    assert(html.includes('href="/rsAirwindows/plus/#consolidated"'), slug);
+    if (parent) {
+      assert(html.includes('href="/rsAirwindows/plugins/' + parent.toLowerCase() + '/"'), slug);
+    }
+  } else {
+    assert(native.includes('href="/rsAirwindows/start/#auv3">AUv3</a>'), slug);
+  }
   assert.equal(
     html.includes('Differences from ' + (parent ?? 'Airwindows')),
     changes.length > 0,
@@ -72,16 +116,20 @@ for (const {
     html.includes(id) && html.includes('rsAirwindows.Consolidated'),
     'Check both plug-in identities for ' + name
   );
-  assert(html.includes('href="/rsAirwindows/start/#lv2">LV2</a>'), slug);
-  const command = 'cargo run --locked --release -p rs-consolidated-app -- ';
+  const command = app + (plus ? ' --features plus' : '') + ' -- ';
   if (name === 'DCVoltage' || name === 'DitherFloat') {
     assert(html.includes('Never play the test output.'), slug);
     const settings = name === 'DCVoltage' ? 'dc-test.wav 1=0.01' : 'dither-test.wav 1=0 2=100';
     assert(html.includes(command + '--render ' + name + ' silence.wav ' + settings), slug);
     assert(!html.includes(command + '--effect ') && !html.includes('Patch ' + plugin), slug);
   } else {
-    assert(html.includes('href="/rsAirwindows/rack/">Patch ' + plugin + ' in VCV Rack</a>'), slug);
-    assert(html.includes(command + '--effect ' + name), slug);
+    if (!plus) {
+      assert(
+        native.includes('href="/rsAirwindows/rack/">Patch ' + plugin + ' in VCV Rack</a>'),
+        slug
+      );
+    }
+    assert(html.includes('<code>' + command + '--effect ' + name + '</code>'), slug);
   }
   assert.equal(
     html.includes('id="airwindopedia"'),
@@ -122,8 +170,16 @@ for (const {
   for (const note of changes) {
     assert(html.includes(escapeText(note)), 'Missing comparison text for ' + plugin);
   }
-  const source = 'plugins/' + module + '/src/lib.rs';
-  assert(html.includes('/blob/main/' + source), 'Missing Rust source link for ' + plugin);
+  const repo = plus ? suiteRepo + 'Plus' : suiteRepo;
+  const source = repo + '/blob/main/plugins/' + module + '/src/lib.rs';
+  assert(html.includes('href="' + source + '"'), 'Missing Rust source link for ' + plugin);
+  assert(html.includes('data-product="' + (plus ? 'plus' : 'suite') + '"'), slug);
+  const canonical = new URL('plugins/' + slug + '/', root);
+  assert(
+    html.includes('rel="canonical" href="' + canonical.href + '"') &&
+      !html.includes('http-equiv="refresh"'),
+    'Expected a canonical effect page for ' + plugin
+  );
   assert(
     html.includes('data-pagefind-body') && html.includes('data-slug="' + slug + '"'),
     'Missing search metadata for ' + plugin
@@ -141,7 +197,7 @@ console.log(
   'Verified',
   images.size,
   'native screenshots,',
-  icons.size,
+  icons.size + plusIcons.size,
   'app icons and',
   presetBlobs.size,
   'Audio Unit presets.'
@@ -153,6 +209,7 @@ assert(
     existsSync('build/target/doc/airwindows_catalog/static.CATALOG.html'),
   'The selected suite is missing part of its Rust API'
 );
+assert(existsSync('build/target/doc/airwindows_plus/index.html'), 'Missing Plus Rust API');
 cpSync('build/target/doc', 'dist/api', {
   recursive: true,
   filter: (path) => !path.endsWith('.lock'),
@@ -166,6 +223,7 @@ writeFileSync(
 // Rustdoc can emit source paths derived from OUT_DIR and included Rust files.
 // A link into a dot directory works locally but disappears on GitHub Pages.
 let sourceLinks = 0;
+let plusSourceLinks = 0;
 for (const item of readdirSync('dist/api', { recursive: true, withFileTypes: true })) {
   const path = join(item.parentPath, item.name);
   if (process.env.CI) assert(!item.name.startsWith('.'), 'Pages would omit ' + path);
@@ -177,17 +235,15 @@ for (const item of readdirSync('dist/api', { recursive: true, withFileTypes: tru
       path + ' links to missing ' + href
     );
     sourceLinks++;
+    if (href.includes('/src/airwindows_plus/')) plusSourceLinks++;
   }
 }
 assert(sourceLinks > 0, 'Missing Rust source links');
+assert(plusSourceLinks > 0, 'Missing Plus Rust source links');
 console.log('Verified', catalog.length, 'plug-in pages and', sourceLinks, 'Rust source links.');
 
 // Check the HTML that Pages will serve, including links into the Rust reference.
 // Reading every generated effect page also catches a moved public asset or slug.
-const root = new URL('/rsAirwindows/', 'https://robhanlon22.github.io');
-const moved = ['cliponly3mod', 'madoggy', 'slew4mod']
-  .filter((slug) => !catalog.some((e) => e.slug === slug))
-  .map((slug) => 'plugins/' + slug + '/index.html');
 const files = [
   'index.html',
   '404.html',
@@ -200,17 +256,21 @@ const files = [
   'consolidated/developers/index.html',
   'consolidated/changelog/index.html',
   'consolidated/rack/index.html',
+  'plus/index.html',
+  'plus/developers/index.html',
+  'plus/changelog/index.html',
   'meter/index.html',
   'meter/start/index.html',
   'meter/rack/index.html',
   'meter/developers/index.html',
   'meter/changelog/index.html',
   ...catalog.map(({ slug }) => 'plugins/' + slug + '/index.html'),
-  ...moved,
 ];
 // Inspect actual elements, including external script sources. Text embedded
 // in a script or style is not part of the page's links or visible prose.
 const pages = new Map();
+const routeOf = (path) => path.slice('dist/'.length).replace(/index\.html$/, '');
+const prefixOf = (route) => products.find((prefix) => prefix && route.startsWith(prefix)) ?? '';
 // In the response HTML, the links must work before any script runs. The
 // disclosure precedes its links so Tab enters the expanded list.
 function checkNavigation(path, controls) {
@@ -225,24 +285,17 @@ function checkNavigation(path, controls) {
     ['Effects', ''],
     ['Individual plug-ins', 'start/', ''],
     ['Consolidated', 'consolidated/', 'consolidated/'],
+    ['Plus', 'plus/', 'plus/'],
     ['Meter', 'meter/', 'meter/'],
     ['Developers', 'developers/'],
     ['Changelog', 'changelog/'],
   ];
-  const here = path.slice('dist/'.length).replace(/index\.html$/, '');
-  const section = here.endsWith('developers/')
-    ? 'developers/'
-    : here.endsWith('changelog/')
-      ? 'changelog/'
-      : here.startsWith('consolidated/')
-        ? 'consolidated/'
-        : here.startsWith('meter/')
-          ? 'meter/'
-          : here === 'start/' || here === 'rack/'
-            ? 'start/'
-            : here === '404.html'
-              ? null
-              : '';
+  const here = routeOf(path);
+  let section = prefixOf(here);
+  if (here.endsWith('developers/')) section = 'developers/';
+  else if (here.endsWith('changelog/')) section = 'changelog/';
+  else if (here === 'start/' || here === 'rack/') section = 'start/';
+  else if (here === '404.html') section = null;
   assert.equal(links.length, routes.length, 'Incomplete navigation in ' + path);
   for (const [i, link] of links.entries()) {
     const [label, route, artwork] = routes[i];
@@ -264,15 +317,16 @@ function checkNavigation(path, controls) {
   }
 }
 
-// The individual plug-in guide chooses the effect. Both architectures must
-// build that same effect and offer one copy button per example.
+// The suite guide chooses one effect for both architectures. The Plus
+// packager always builds its full collection.
 function checkBuildCommands(path, document) {
+  const plus = path === 'dist/plus/index.html';
   const commands = [];
   let section;
   walkSync(document, (node) => {
     if (node.type !== ELEMENT_NODE) return;
     if (node.name === 'h2' || node.name === 'h3') section = node.attributes.id;
-    if (!['build', 'i686'].includes(section) || node.name !== 'div') return;
+    if (node.name !== 'div' || (!plus && !['build', 'i686'].includes(section))) return;
     if (!node.attributes.class?.split(' ').includes('command')) return;
     const pre = node.children.find((child) => child.name === 'pre');
     const code = pre?.children.find((child) => child.name === 'code');
@@ -280,8 +334,20 @@ function checkBuildCommands(path, document) {
     commands.push([section, code.children.map((text) => text.value).join('')]);
   });
   const pkg = 'cargo xtask package';
-  if (path === 'dist/start/index.html') {
-    const effect = catalog.find(({ plugin }) => commands[0]?.[1] === pkg + ' all ' + plugin);
+  if (plus) {
+    assert.deepEqual(
+      commands,
+      [
+        ['download', pkg + ' all'],
+        ['consolidated', app + ' --features plus -- --effect SpectralRuin'],
+        ['consolidated', 'cargo xtask-plus package'],
+      ],
+      path
+    );
+  } else if (path === 'dist/start/index.html') {
+    const effect = catalog.find(
+      ({ plugin, plus }) => !plus && commands[0]?.[1] === pkg + ' all ' + plugin
+    );
     assert(effect, 'Build one catalog effect in ' + path);
     assert.deepEqual(
       commands,
@@ -307,12 +373,20 @@ function inspect(path) {
   if (pages.has(path)) return pages.get(path);
   const html = readFileSync(path, 'utf8');
   const links = [];
+  const plusRows = [];
   const anchors = new Set();
   const controls = {};
   const document = parse(html);
   walkSync(document, (node) => {
     if (node.type !== ELEMENT_NODE) return;
     const { id, src, href } = node.attributes;
+    if (node.name === 'li' && 'data-plus' in node.attributes) {
+      plusRows.push(node.attributes['data-slug']);
+      assert(
+        node.attributes['data-terms']?.includes('rsAirwindowsPlus'),
+        'Missing Plus search term'
+      );
+    }
     if (id) {
       assert(!anchors.has(id), 'Repeated ID ' + id + ' in ' + path);
       anchors.add(id);
@@ -333,13 +407,27 @@ function inspect(path) {
   });
   if (!path.startsWith('dist/api/')) {
     checkNavigation(path, controls);
-    if (moved.some((page) => path === 'dist/' + page)) {
-      assert(links.some((url) => url === 'https://github.com/robhanlon22/rsAirwindowsPlus'), path);
-    }
     assert.equal(anchors.has('catalog'), path === 'dist/index.html', path);
     if (path === 'dist/index.html') {
+      assert.deepEqual(plusRows, plusSlugs, 'Check Plus membership in the directory');
       assert(
-        anchors.has('build-list') &&
+        html.includes('data-filter="plus"') && html.includes('<option value="plus">Plus</option>'),
+        'Missing Plus filter'
+      );
+      for (const guide of plusGuides) {
+        assert(html.includes('data-guide-link="' + guide + '"'), 'Missing search link ' + guide);
+      }
+      for (const id of [
+        'build-list',
+        'build-suite',
+        'build-plus',
+        'consolidated-favorites',
+        'favorites-plus',
+      ]) {
+        assert(anchors.has(id), 'Missing saved list control #' + id);
+      }
+      assert(
+        html.includes('Copy Plus build command') &&
           html.includes('Copy favorites') &&
           html.includes('Copy build command')
       );
@@ -350,19 +438,17 @@ function inspect(path) {
       );
     }
   }
-  if (
-    /^dist\/(?:consolidated\/|meter\/)?(?:start\/|rack\/|developers\/|changelog\/)?index\.html$/.test(
-      path
-    ) &&
-    path !== 'dist/index.html'
-  ) {
+  const guide = routeOf(path);
+  const prefix = prefixOf(guide);
+  const section = guide.slice(prefix.length);
+  if (guide && ['', 'start/', 'rack/', 'developers/', 'changelog/'].includes(section)) {
     assert(controls.topics, 'Missing section links in ' + path);
     const siblings = controls.topics.children.filter((node) => node.name === 'a');
-    const section = path.match(/\/(developers|changelog)\/index\.html$/)?.[1];
-    const prefix = path.match(/^dist\/(meter\/|consolidated\/)/)?.[1] ?? '';
-    const destinations = section
-      ? ['', 'consolidated/', 'meter/'].map((product) => product + section + '/')
-      : [...(prefix ? [prefix] : []), prefix + 'start/', prefix + 'rack/'];
+    const destinations = ['developers/', 'changelog/'].includes(section)
+      ? products.map((product) => product + section)
+      : prefix === 'plus/'
+        ? ['plus/', '?category=plus', 'plus/developers/', 'plus/changelog/']
+        : [...(prefix ? [prefix] : []), prefix + 'start/', prefix + 'rack/'];
     assert.deepEqual(
       siblings.map((a) => a.attributes.href),
       destinations.map((route) => root.pathname + route),
@@ -370,9 +456,37 @@ function inspect(path) {
     );
     const current = siblings.filter((a) => a.attributes['aria-current'] === 'page');
     assert.equal(current.length, 1, 'Missing current guide in ' + path);
-    assert.equal(current[0].attributes.href, root.pathname + path.slice(5, -'index.html'.length));
+    assert.equal(current[0].attributes.href, root.pathname + guide);
   }
-  if (path.endsWith('/start/index.html')) {
+  if (plusGuides.includes(guide)) {
+    assert(
+      html.includes('data-guide="' + guide + '"') &&
+        html.includes('data-pagefind-filter="guide[data-guide]"'),
+      'Missing guide search metadata in ' + path
+    );
+  }
+  if (guide === 'plus/') {
+    for (const slug of plusSlugs) {
+      assert(links.includes(root.pathname + 'plugins/' + slug + '/'), 'Missing guide link ' + slug);
+    }
+    for (const id of ['download', 'install', 'lv2', 'consolidated']) {
+      assert(anchors.has(id), 'Missing Plus guide section #' + id);
+    }
+    assert(links.includes(suiteRepo + 'Plus/releases/latest'), 'Missing Plus source release');
+  } else if (guide === 'plus/developers/') {
+    assert(links.includes(root.pathname + 'api/airwindows_plus/'), 'Missing Plus Rust API link');
+  } else if (guide === 'consolidated/start/') {
+    assert(
+      links.includes('#copy') && anchors.has('copy'),
+      'Missing install path for existing builds'
+    );
+    for (const suffix of ['', ' app', ' --i686']) {
+      assert(html.includes('<code>cargo xtask-plus package' + suffix + '</code>'), path);
+    }
+  } else if (guide === 'consolidated/rack/') {
+    assert(html.includes('cargo xtask-plus package rack\ncargo xtask-plus verify rack'), path);
+  }
+  if (path.endsWith('/start/index.html') || guide === 'plus/') {
     checkBuildCommands(path, document);
     assert(
       links.some((href) => href.endsWith('/releases/latest')),
@@ -398,7 +512,7 @@ for (const file of files) {
     if (link.origin !== root.origin || !link.pathname.startsWith(root.pathname)) continue;
     assert(!link.searchParams.has('product'), 'Product-specific effect link in ' + file);
     assert(
-      link.pathname !== root.pathname + 'consolidated/' || !link.searchParams.has('category'),
+      link.pathname === root.pathname || !link.searchParams.has('category'),
       'Category outside the shared directory in ' + file
     );
     let target = 'dist/' + decodeURIComponent(link.pathname.slice(root.pathname.length));

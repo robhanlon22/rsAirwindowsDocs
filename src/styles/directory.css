@@ -220,6 +220,12 @@ li.entry {
   outline: 2px solid var(--primary);
   outline-offset: -2px;
 }
+.plus-label {
+  margin-left: 0.3em;
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--muted);
+}
 .entry p {
   grid-area: 2 / 1;
   color: var(--muted);

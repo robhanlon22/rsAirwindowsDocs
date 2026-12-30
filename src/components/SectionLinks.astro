@@ -7,15 +7,25 @@ interface Props {
 }
 const { edition, section } = Astro.props;
 const { url } = product(edition);
-const links = section
-  ? products.map((key) => ({ label: labels[key], href: product(key).url(section + '/') }))
-  : [
-      ...(edition === 'suite'
-        ? []
-        : [{ label: edition === 'meter' ? 'Readings' : 'Editor', href: url() }]),
-      { label: 'Build and install', href: url('start/') },
-      { label: 'VCV Rack 2', href: url('rack/') },
-    ];
+let links;
+if (section) {
+  links = products.map((key) => ({ label: labels[key], href: product(key).url(section + '/') }));
+} else if (edition === 'plus') {
+  links = [
+    { label: 'Build and install', href: url() },
+    { label: 'Browse Plus effects', href: product('suite').url('?category=plus') },
+    { label: 'Developers', href: url('developers/') },
+    { label: 'Changelog', href: url('changelog/') },
+  ];
+} else {
+  links = [
+    ...(edition === 'suite'
+      ? []
+      : [{ label: edition === 'meter' ? 'Readings' : 'Editor', href: url() }]),
+    { label: 'Build and install', href: url('start/') },
+    { label: 'VCV Rack 2', href: url('rack/') },
+  ];
+}
 ---
 
 <nav

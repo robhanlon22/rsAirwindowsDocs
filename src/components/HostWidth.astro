@@ -25,6 +25,12 @@ const { key, source } = product(Astro.props.edition);
   </li>
 </ul>
 {key !== 'suite' && <Copy command="cargo xtask package --i686" />}
+{key === 'consolidated' && (
+  <p>
+    For a 32-bit build with <a href={product('plus').url()}>Plus</a>, use{' '}
+    <code>cargo xtask-plus package --i686</code> instead.
+  </p>
+)}
 <p>
   The 32-bit plug-ins go in <code>dist/i686/</code>. If you use both builds, put them in separate
   scan folders so your host sees one copy of each plug-in. See the{' '}

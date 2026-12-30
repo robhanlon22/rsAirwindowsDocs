@@ -1,4 +1,4 @@
-import { build, favorites } from './commands';
+import { savedCommands } from './commands';
 import { getSaved } from './saved';
 
 function element<T extends HTMLElement = HTMLElement>(id: string) {
@@ -16,7 +16,10 @@ const clear = element('clear');
 const message = element('message');
 const filters = document.querySelectorAll<HTMLButtonElement>('[data-filter]');
 const buildList = element('build-list');
-const [buildCommand, favoriteLines] = buildList.querySelectorAll('.command code');
+const buildSuite = element('build-suite');
+const buildPlus = element('build-plus');
+const favoritesPlus = element('favorites-plus');
+const favoriteLines = element('consolidated-favorites').querySelector('.command code')!;
 const browser = document.querySelector<HTMLElement>('.browser')!;
 const guideResults = element('guide-results');
 const guideLinks = guideResults.querySelectorAll<HTMLElement>('[data-guide-link]');
@@ -33,6 +36,7 @@ const entries = Array.from(catalog.querySelectorAll('li'), (row) => {
     latest: row.hasAttribute('data-latest'),
     desk: row.hasAttribute('data-desk'),
     variant: row.hasAttribute('data-variant'),
+    plus: row.hasAttribute('data-plus'),
     controls: Number(d.controls),
     latency: Number(d.latency),
     terms: normalize([d.name, d.category, d.terms, row.querySelector('p')!.textContent].join(' ')),
@@ -91,7 +95,7 @@ function update(writeURL = true) {
   const q = query.value.trim();
   const selected = filter.value;
   const saved = getSaved();
-  const savedNames = entries.filter((e) => saved.has(e.name)).map((e) => e.name);
+  const savedEntries = entries.filter((e) => saved.has(e.name));
   const terms = q.toLowerCase().split(/\s+/).map(normalize).filter(Boolean);
   if (writeURL) {
     const url = new URL(location.href);
@@ -113,7 +117,7 @@ function update(writeURL = true) {
   for (const button of filters) {
     button.setAttribute('aria-pressed', String(button.dataset.filter === selected));
     if (button.dataset.filter === 'saved')
-      button.querySelector('span')!.textContent = String(savedNames.length);
+      button.querySelector('span')!.textContent = String(savedEntries.length);
   }
   const collection = element('collection');
   const context = [
@@ -130,16 +134,23 @@ function update(writeURL = true) {
     selected === 'variants'
       ? 'Three alternative takes on ClipOnly3, Mackity and Slew4. The original ports are also available.'
       : '',
+    selected === 'plus'
+      ? 'Try the fork variants and new effects in rsAirwindowsPlus. To use them in Consolidated, build it with Plus.'
+      : '',
     sort.value === 'latency' ? 'Reported latency in samples at 48 kHz with default settings.' : '',
   ]
     .filter(Boolean)
     .join(' ');
   collection.textContent = context;
   collection.hidden = !context;
-  buildList.hidden = selected !== 'saved' || savedNames.length === 0;
+  buildList.hidden = selected !== 'saved' || savedEntries.length === 0;
   if (!buildList.hidden) {
-    buildCommand.textContent = build(savedNames);
-    favoriteLines.textContent = favorites(savedNames);
+    const commands = savedCommands(savedEntries);
+    buildSuite.hidden = !commands.suite;
+    buildPlus.hidden = favoritesPlus.hidden = !commands.plus;
+    buildSuite.querySelector('.command code')!.textContent = commands.suite;
+    buildPlus.querySelector('.command code')!.textContent = commands.plus;
+    favoriteLines.textContent = commands.favorites;
   }
 
   function render(matches = new Set<string>(), matchedGuides = new Set<string>()) {
@@ -155,13 +166,14 @@ function update(writeURL = true) {
         (selected === 'latest' && e.latest) ||
         (selected === 'desks' && e.desk) ||
         (selected === 'variants' && e.variant) ||
+        (selected === 'plus' && e.plus) ||
         (selected === 'recommended' && e.recommended) ||
         (selected === 'saved' && saved.has(e.name));
       const found = terms.every((term) => e.terms.includes(term)) || matches.has(e.slug);
       e.row.hidden = !included || !found;
       if (!e.row.hidden) count++;
     }
-    const emptySaved = selected === 'saved' && !savedNames.length;
+    const emptySaved = selected === 'saved' && !savedEntries.length;
     const label = filter.selectedOptions[0].text;
     const effectLabel = selected
       ? label + ' (' + count + ')'
@@ -177,7 +189,7 @@ function update(writeURL = true) {
     empty.hidden = count + guideCount > 0;
     empty.querySelector('h2')!.textContent = emptySaved ? 'Your list is empty' : 'No matches';
     empty.querySelector('p')!.textContent = emptySaved
-      ? 'Save an effect to build it separately or add it to Consolidated favorites.'
+      ? 'Save an effect to see build commands or add it to Consolidated favorites.'
       : 'Try a different effect, control or category.';
   }
   render();

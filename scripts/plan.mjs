@@ -1,15 +1,22 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { appendFileSync } from 'node:fs';
-import { latestPins, products, release, releaseNumber, writePins } from './releases.mjs';
+import { checkPins, latestPins, products, release, releaseNumber, writePins } from './releases.mjs';
 
 // One manual revision can cover many product releases. Only a change to
 // the inputs or the templates needs a new immutable archive.
 export function nextTag(previous, commit, pins, published) {
   const number = releaseNumber(previous);
-  let changed = previous.target_commitish !== commit || !published;
-  if (published) {
+  checkPins(pins);
+  let changed = previous.target_commitish !== commit || published === null;
+  if (published !== null) {
+    checkPins(published, { allowLegacy: true });
     for (const key of Object.keys(products)) {
+      if (!Object.hasOwn(published, key)) {
+        // The first Plus release adds a pin. Still check every existing product.
+        changed = true;
+        continue;
+      }
       const old = published[key];
       const next = pins[key];
       assert(next.build >= old.build, 'Refusing to roll back ' + key);
@@ -31,7 +38,9 @@ async function publishedPins(previous) {
   assert(response.ok, url + ': HTTP ' + response.status);
   const bytes = await response.bytes();
   assert.equal('sha256:' + createHash('sha256').update(bytes).digest('hex'), asset.digest);
-  return JSON.parse(new TextDecoder().decode(bytes));
+  const pins = JSON.parse(new TextDecoder().decode(bytes));
+  assert(pins, 'Empty published sources.json');
+  return pins;
 }
 
 if (import.meta.main) {

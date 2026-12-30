@@ -4,9 +4,10 @@ import Manual from '../layouts/Manual.astro';
 import Save from './Save.astro';
 import Copy from './Copy.astro';
 import { categories, effects, page, url } from '../lib/manual';
+import { guides, product } from '../lib/products';
 import '../styles/directory.css';
 
-import { guides } from '../lib/products';
+const plus = product('plus');
 const groups = [
   { label: 'All effects', value: '', count: effects.length },
   {
@@ -30,8 +31,9 @@ const groups = [
     value: 'variants',
     count: effects.filter((e) => e.parent).length,
   },
+  { label: 'Plus', value: 'plus', count: effects.filter((e) => e.plus).length },
   { label: 'Saved', value: 'saved', count: 0 },
-].filter(({ value, count }) => value !== 'variants' || count > 0);
+].filter(({ value, count }) => count > 0 || value === 'saved');
 const types = categories.map((label) => ({
   label,
   value: label,
@@ -42,7 +44,7 @@ const types = categories.map((label) => ({
 <Manual
   title="Effects"
   section="Effects"
-  description="Search Airwindows effects by sound, control or category. Read listening notes and Airwindopedia, build individual plug-ins or use an effect in Consolidated."
+  description="Search rsAirwindows and Plus by sound, control or category. Read listening notes and Airwindopedia, build individual plug-ins or use an effect in Consolidated."
 >
   <h1 class="sr">Effects</h1>
   <section class="browser" aria-label="Browse effects" data-base={url()}>
@@ -121,16 +123,30 @@ const types = categories.map((label) => ({
       <div id="build-list" hidden>
         <details>
           <summary>Build saved plug-ins</summary>
-          <p>
-            In the <a href={url('start/#download')}>rsAirwindows source folder</a>, run this command
-            to build the saved effects for CLAP and VST3, plus AUv2 on macOS.{' '}
-            <a href={url('start/#auv3')}>AUv3</a>, <a href={url('start/#lv2')}>LV2</a> and{' '}
-            <a href={url('rack/')}>VCV Rack</a> include the whole catalog.
-          </p>
-          <Copy command="" label="Copy build command" />
+          <div id="build-suite" hidden>
+            <p>
+              In the <a href={url('start/#download')}>rsAirwindows source folder</a>, run this
+              command to build your saved suite effects for CLAP and VST3, plus AUv2 on macOS.{' '}
+              <a href={url('start/#auv3')}>AUv3</a>, <a href={url('start/#lv2')}>LV2</a> and{' '}
+              <a href={url('rack/')}>VCV Rack</a> include the whole suite.
+            </p>
+            <Copy command="" label="Copy build command" />
+          </div>
+          <div id="build-plus" hidden>
+            <p>
+              In the <a href={plus.url('#download')}>rsAirwindowsPlus source folder</a>, run this
+              command to build all Plus effects for CLAP and VST3. The build also includes AUv2 on
+              macOS and <a href={plus.url('#lv2')}>LV2</a> on Linux.
+            </p>
+            <Copy command="" label="Copy Plus build command" />
+          </div>
         </details>
-        <details>
+        <details id="consolidated-favorites">
           <summary>Use in Consolidated</summary>
+          <p id="favorites-plus" hidden>
+            To use your saved Plus effects,{' '}
+            <a href={plus.url('#consolidated')}>build Consolidated with Plus</a>.
+          </p>
           <p>
             Close the app and plug-in windows, then append these lines to{' '}
             <a href={url('consolidated/#favorites')}>browser.txt</a> to add the effects to
@@ -162,12 +178,18 @@ const types = categories.map((label) => ({
             data-latest={e.latest || undefined}
             data-desk={e.console || undefined}
             data-variant={!!e.parent || undefined}
+            data-plus={e.plus || undefined}
             data-controls={e.params.length}
             data-latency={e.latency.find((l) => l.rate === 48_000)!.samples}
-            data-terms={[e.base, ...e.params.flatMap((p) => [p.name, ...p.options])].join(' ')}
+            data-terms={[
+              e.base,
+              ...e.params.flatMap((p) => [p.name, ...p.options]),
+              ...(e.plus ? [plus.name] : []),
+            ].join(' ')}
           >
             <a class="entry-link" href={page(e)}>
               {e.name}
+              {e.plus && <span class="plus-label"> Plus</span>}
             </a>
             <p>{e.summary}</p>
             <span class="type">{e.category}</span>

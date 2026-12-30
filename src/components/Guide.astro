@@ -9,10 +9,9 @@ import Prose from './Prose.astro';
 import { guide } from '../lib/guides';
 import { product, type Product } from '../lib/products';
 
-interface Props {
-  edition: Product;
-  page: 'start' | 'developers';
-}
+type Props =
+  | { edition: Exclude<Product, 'plus'>; page: 'start' | 'developers' }
+  | { edition: 'plus'; page: 'index' | 'developers' };
 const { edition, page } = Astro.props;
 const { title, lead, body, after } = guide(edition, page);
 const setup = page === 'start' && edition === 'consolidated';

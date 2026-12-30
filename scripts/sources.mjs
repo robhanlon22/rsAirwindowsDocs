@@ -3,16 +3,17 @@ import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { localPins, products, release, sourcePin } from './releases.mjs';
+import { checkPin, checkPins, localPins, products, release, sourcePin } from './releases.mjs';
 
 function check(bytes, name, expected) {
   const digest = createHash('sha256').update(bytes).digest('hex');
   assert.equal(digest, expected, 'Unexpected SHA-256 for ' + name);
 }
 
-export async function archive(key, { build, sha256 }) {
+export async function archive(key, pin) {
+  checkPin(key, pin);
+  const { build, sha256 } = pin;
   const repo = products[key];
-  assert(repo && Number.isSafeInteger(build) && build > 0 && /^[a-f0-9]{64}$/.test(sha256));
   const name = `${repo}-${build}.tar.gz`;
   const file = resolve('.cache/archives', name);
   if (existsSync(file)) {
@@ -41,6 +42,7 @@ export async function sources(env = process.env) {
     }
     assert(pins, 'CI requires sources.json from the release check');
   }
+  if (pins) checkPins(pins, { allowLegacy: Boolean(env.PLUS_SOURCE) });
   for (const key of Object.keys(products)) {
     const variable = key.toUpperCase() + '_SOURCE';
     const local = env[variable];

@@ -10,18 +10,19 @@ import {
 } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { sources } from './sources.mjs';
+import { guidePages } from '../src/lib/products.ts';
 import assert from 'node:assert/strict';
 import { fileURLToPath } from 'node:url';
 
 process.chdir(fileURLToPath(new URL('..', import.meta.url)));
 const { roots, versions } = await sources();
-const { suite, consolidated, meter } = roots;
+const { suite, consolidated, plus, meter } = roots;
 const target = resolve('build/target');
 const publicDir = resolve('.cache/public');
 
-function cargo(args) {
+function cargo(args, cwd = suite) {
   return execFileSync('cargo', args, {
-    cwd: suite,
+    cwd,
     env: { ...process.env, CARGO_TARGET_DIR: target, RUSTDOCFLAGS: '-D warnings' },
     encoding: 'utf8',
     maxBuffer: 8 * 1024 * 1024,
@@ -33,25 +34,39 @@ if (process.argv.includes('--api')) {
   // Remove stale pages when the selected suite version changes.
   rmSync(join(target, 'doc'), { recursive: true, force: true });
   cargo(['doc', '--locked', '--quiet', '--workspace', '--all-features', '--no-deps']);
+  // Place Plus next to the suite types it re-exports. Keep a single /api/ tree.
+  cargo(
+    [
+      'doc',
+      '--locked',
+      '--quiet',
+      '-p',
+      'airwindows-plus',
+      '-p',
+      'airwindows-texture',
+      '--features',
+      'manual',
+      '--no-deps',
+    ],
+    plus
+  );
 }
 
 rmSync(publicDir, { recursive: true, force: true });
 rmSync('.cache/guide', { recursive: true, force: true });
 for (const [key, path] of Object.entries(roots)) {
-  const pages = ['start', 'developers', 'rack'];
-  if (key === 'meter') pages.push('index');
   const folder = join('.cache/guide', key);
   mkdirSync(folder, { recursive: true });
-  for (const page of pages) {
+  for (const page of guidePages[key]) {
     copyFileSync(join(path, 'docs/manual', page + '.md'), join(folder, page + '.md'));
   }
   copyFileSync(join(path, 'CHANGELOG.md'), join(folder, 'CHANGELOG.md'));
   const assets = key === 'suite' ? publicDir : join(publicDir, key);
   mkdirSync(assets, { recursive: true });
   copyFileSync(join(path, 'LICENSE'), join(assets, 'LICENSE.txt'));
-  const icons = key === 'suite' ? 'packaging' : 'app';
+  const icons = key === 'suite' || key === 'plus' ? join(suite, 'packaging') : join(path, 'app');
   for (const file of ['icon-light.png', 'icon-dark.png']) {
-    copyFileSync(join(path, icons, file), join(assets, file));
+    copyFileSync(join(icons, file), join(assets, file));
   }
 }
 writeFileSync(join(publicDir, 'sources.json'), JSON.stringify(versions, null, 2) + '\n');
@@ -69,11 +84,32 @@ copyFileSync(
 );
 const run = ['run', '--locked', '--quiet', '-p', 'airwindows-manual', '--bin'];
 cargo([...run, 'au_starts', '--', join(publicDir, 'presets')]);
-const effects = JSON.parse(cargo([...run, 'export_catalog']));
+const suiteEffects = JSON.parse(cargo([...run, 'export_catalog']));
+const plusEffects = JSON.parse(
+  cargo(
+    [
+      'run',
+      '--locked',
+      '--quiet',
+      '-p',
+      'airwindows-plus',
+      '--features',
+      'manual',
+      '--example',
+      'export_catalog',
+    ],
+    plus
+  )
+);
+const effects = [
+  ...suiteEffects.map((entry) => ({ ...entry, plus: false })),
+  ...plusEffects.map((entry) => ({ ...entry, plus: true })),
+];
 const read = (file) => readFileSync(file, 'utf8').replaceAll('\r', '');
 const names = new Set(effects.map((e) => e.name));
 const slugs = new Set(effects.map((e) => e.name.toLowerCase()));
 assert.equal(slugs.size, effects.length, 'Each plug-in needs a unique URL');
+assert.equal(new Set(effects.map((e) => e.id)).size, effects.length, 'Duplicate plug-in ID');
 
 function editorial(file) {
   const data = JSON.parse(read(join(suite, 'docs/manual', file + '.json')));
@@ -91,23 +127,28 @@ const ledger = new Set(
     (match) => match[1]
   )
 );
-for (const { records, effects: targets, note } of JSON.parse(
-  read(join(suite, 'docs/manual/differences.json'))
-)) {
-  assert(targets.length && note.trim(), 'Empty upstream comparison');
-  for (const id of records) assert(ledger.has(id), 'Unknown provenance record: ' + id);
-  for (const name of targets) {
-    const notes = differences.get(name);
-    assert(notes, 'Unknown effect in upstream comparisons: ' + name);
-    assert(!notes.includes(note), 'Duplicate upstream comparison for ' + name);
-    notes.push(note);
+for (const [root, entries] of [
+  [suite, suiteEffects],
+  [plus, plusEffects],
+]) {
+  const owned = new Set(entries.map((entry) => entry.name));
+  const comparisons = JSON.parse(read(join(root, 'docs/manual/differences.json')));
+  for (const { records, effects: targets, note } of comparisons) {
+    assert(targets.length && note.trim(), 'Empty upstream comparison');
+    for (const id of records) assert(ledger.has(id), 'Unknown provenance record: ' + id);
+    for (const name of targets) {
+      assert(owned.has(name), 'Unknown effect in upstream comparisons: ' + name);
+      const notes = differences.get(name);
+      assert(!notes.includes(note), 'Duplicate upstream comparison for ' + name);
+      notes.push(note);
+    }
   }
 }
 const plugins = new Set(effects.map((e) => e.plugin));
 const catalog = effects.map((effect) => {
   const { name, mono, parent, category, guide } = effect;
   assert(
-    existsSync(join(suite, 'plugins', effect.module, 'src/lib.rs')),
+    existsSync(join(effect.plus ? plus : suite, 'plugins', effect.module, 'src/lib.rs')),
     'Missing Rust source for ' + name
   );
   const base = parent ?? (mono ? name.replace(/mono$/i, '') : name);

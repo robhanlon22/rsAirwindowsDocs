@@ -77,6 +77,33 @@ test('check unpublished guides with the same markers and renderer as the site', 
   assert.throws(() => checkGuides('suite', dir), /Missing shared section/);
 });
 
+test('check the Plus setup and developer guides without a standalone app or Rack page', (t) => {
+  const dir = mkdtempSync(join(tmpdir(), 'plus-guide-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const index = (title, lv2) =>
+    writeFileSync(
+      join(dir, 'index.md'),
+      [
+        '# ' + title,
+        '[Browse Plus](https://robhanlon22.github.io/rsAirwindows/?category=plus).',
+        '<h2 id="download">Get the source</h2>',
+        '<h2 id="install">Install the plug-ins</h2>',
+        lv2,
+        '<h2 id="consolidated">Use Consolidated</h2>',
+      ].join('\n\n')
+    );
+  const heading = '<h3 id="lv2">LV2</h3>';
+  index('rsAirwindowsPlus', heading);
+  assert.throws(() => checkGuides('plus', dir), /developers\.md/);
+  writeFileSync(join(dir, 'developers.md'), '# Develop Plus\n\nUse Rust.\n\nBuild locally.');
+  checkGuides('plus', dir);
+  assert.match(guide('plus', 'index', dir).lead, /href="\/rsAirwindows\/\?category=plus"/);
+  index('rsAirwindows', heading);
+  assert.throws(() => checkGuides('plus', dir), /rsAirwindowsPlus/);
+  index('rsAirwindowsPlus', '[LV2](#lv2)');
+  assert.throws(() => checkGuides('plus', dir), /Missing Plus heading #lv2/);
+});
+
 test('separate using Consolidated from installation and share the listening exercises', (t) => {
   const dir = mkdtempSync(join(tmpdir(), 'consolidated-guide-'));
   t.after(() => rmSync(dir, { recursive: true, force: true }));

@@ -13,7 +13,7 @@ article.
 By default, the build downloads each project’s latest numbered source
 archive, verifies its SHA-256 digest, and collects the guides, editor
 images, and presets. Cargo exports the suite and Plus catalogs and builds
-the suite’s Rust reference. Astro renders the pages and Pagefind indexes them.
+their shared Rust reference. Astro renders the pages and Pagefind indexes them.
 The [final checks](scripts/finish.mjs) follow links into the reference
 and verify anchors, navigation, effect identities, and every preset subtype.
 

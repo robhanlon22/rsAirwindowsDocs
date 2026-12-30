@@ -9,7 +9,7 @@ import Prose from './Prose.astro';
 import { guide } from '../lib/guides';
 
 interface Props {
-  edition: Product;
+  edition: Exclude<Product, 'plus'>;
   description: string;
 }
 const { edition, description } = Astro.props;

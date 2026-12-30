@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 export type Entry = {
   name: string;
   plugin: string;
+  plus: boolean;
   category: string;
   id: string;
   module: string;

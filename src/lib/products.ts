@@ -3,6 +3,7 @@
 export const names = {
   suite: 'rsAirwindows',
   consolidated: 'rsAirwindowsConsolidated',
+  plus: 'rsAirwindowsPlus',
   meter: 'rsMeter',
 };
 export type Product = keyof typeof names;
@@ -10,8 +11,18 @@ export const products = Object.keys(names) as Product[];
 export const labels = {
   suite: 'Individual plug-ins',
   consolidated: 'Consolidated',
+  plus: 'Plus',
   meter: 'Meter',
 };
+
+// Source pages to check in product PRs and copy from the published release.
+const standardPages = ['start', 'developers', 'rack'] as const;
+export const guidePages = {
+  suite: standardPages,
+  consolidated: standardPages,
+  plus: ['index', 'developers'],
+  meter: [...standardPages, 'index'],
+} as const satisfies Record<Product, readonly string[]>;
 
 export function product(key: Product) {
   const name = names[key];
@@ -22,7 +33,12 @@ export function product(key: Product) {
     key,
     name,
     repo,
-    api: key === 'suite' ? base + 'api/' : 'https://robhanlon22.github.io/' + name + '/api/',
+    api:
+      key === 'suite'
+        ? base + 'api/'
+        : key === 'plus'
+          ? base + 'api/airwindows_plus/'
+          : 'https://robhanlon22.github.io/' + name + '/api/',
     source: (path: string) => repo + '/blob/main/' + path,
     url: (path = '') => base + prefix + path,
   };
@@ -37,6 +53,8 @@ export const guides = {
   'consolidated/start/': 'Build and install Consolidated',
   'consolidated/rack/': 'Consolidated for VCV Rack',
   'consolidated/developers/': 'Consolidated development and validation',
+  'plus/': 'Install Plus and try its effects in Consolidated',
+  'plus/developers/': 'Develop and test a Plus processor',
   'meter/': 'Read the sweep and compare Meter scores',
   'meter/rack/': 'Meter for VCV Rack, polyphonic signals and CV hold',
   'meter/start/': 'Meter setup, WAV analysis and live input',

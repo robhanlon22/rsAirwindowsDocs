@@ -154,7 +154,7 @@ const titleText = title + ' | ' + current.name;
         };
         document.addEventListener('focusin', closeOutside);
         document.addEventListener('pointerdown', closeOutside);
-        window.matchMedia('(max-width: 940px)').addEventListener('change', ({ matches }) => {
+        window.matchMedia('(max-width: 1040px)').addEventListener('change', ({ matches }) => {
           toggle(matches && nav.contains(document.activeElement));
         });
         // Only collapse links once the disclosure works.
@@ -173,7 +173,9 @@ const titleText = title + ' | ' + current.name;
     <footer>
       <div class="wrap">
         <div>
-          Independent Rust ports of{' '}
+          {edition === 'plus'
+            ? 'Independent effects and variations inspired by '
+            : 'Independent Rust ports of '}
           <a href="https://www.airwindows.com/">Chris Johnson’s Airwindows</a>.{' '}
           <a href="https://www.patreon.com/airwindows">Support Chris</a>
         </div>

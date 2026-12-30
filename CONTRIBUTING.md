@@ -12,8 +12,8 @@ article.
 
 By default, the build downloads each project’s latest numbered source
 archive, verifies its SHA-256 digest, and collects the guides, editor
-images, and presets. Cargo exports the catalog and builds the suite’s
-Rust reference. Astro renders the pages and Pagefind indexes them.
+images, and presets. Cargo exports the suite and Plus catalogs and builds
+the suite’s Rust reference. Astro renders the pages and Pagefind indexes them.
 The [final checks](scripts/finish.mjs) follow links into the reference
 and verify anchors, navigation, effect identities, and every preset subtype.
 
@@ -29,16 +29,16 @@ the published build outside hidden directories.
 ### Try an unpublished guide
 
 Use an absolute path to a product checkout. For example, to preview a
-change to Meter’s controls table on macOS or Linux, run this from the
+change to the Plus listening notes on macOS or Linux, run this from the
 manual repository.
 
 ```sh
-METER_SOURCE="$HOME/Developer/rsMeter" npm run build
+PLUS_SOURCE="$HOME/Developer/rsAirwindowsPlus" npm run build
 npm run preview
 ```
 
-`SUITE_SOURCE` and `CONSOLIDATED_SOURCE` work the same way. You can set
-more than one. Each override applies to the whole product, including
+`SUITE_SOURCE`, `CONSOLIDATED_SOURCE` and `METER_SOURCE` work the same way.
+You can set more than one. Each override applies to the whole product, including
 its assets. The generated `dist/sources.json` labels overrides as
 `local`. CI accepts only numbered releases.
 
@@ -52,6 +52,7 @@ and release independently.
 | --- | --- |
 | Individual plug-ins, listening notes, comparisons, AU starts | [rsAirwindows editorial guide](https://github.com/robhanlon22/rsAirwindows/blob/main/docs/manual/README.md) |
 | Browser, app, console previews, Consolidated presets | [Consolidated site guide](https://github.com/robhanlon22/rsAirwindowsConsolidated/blob/main/site/README.md) |
+| Plus installation, development and effect pages | [Plus guides](https://github.com/robhanlon22/rsAirwindowsPlus/tree/main/docs/manual) and [offline entries](https://github.com/robhanlon22/rsAirwindowsPlus/blob/main/processors/src/manual.rs) |
 | Sweep, score, WAV analysis, Meter preview | [Meter guide and screenshot](https://github.com/robhanlon22/rsMeter/blob/main/CONTRIBUTING.md#edit-the-meter-guide) |
 | Shared requirements and installation | [Build steps](src/components/Downloads.astro), [folders](src/components/PluginFolders.astro) and [32-bit hosts](src/components/HostWidth.astro) |
 | Listening tests, console routing and Rack | [Listening](src/components/Listening.astro), [Rack setup](src/components/RackGuide.astro) and [Rack routing](src/content/rack.md) |
@@ -63,13 +64,14 @@ and release independently.
 | Task | Route | What belongs here |
 | --- | --- | --- |
 | Look up a sound | [Effects](https://robhanlon22.github.io/rsAirwindows/) → [Galactic](https://robhanlon22.github.io/rsAirwindows/plugins/galactic/) | One page per effect with Chris Johnson’s Airwindopedia entry where available, listening notes, controls, and signal path. Keep plug-in IDs, commands and presets distinct. |
-| Install or use a product | **Individual plug-ins**, **Consolidated** or **Meter** | Product instructions, setup and VCV Rack 2. Consolidated’s `start.md` supplies both the editor guide and setup. The install heading separates usage from installation. |
-| Find a Rust API or test procedure | **Developers** → product | Each project’s developer guide and link to its Rust reference. |
+| Install or use a product | **Individual plug-ins**, **Consolidated**, **Plus** or **Meter** | Product instructions, setup and VCV Rack 2 where supported. Consolidated’s `start.md` supplies both the editor guide and setup. The install heading separates usage from installation. |
+| Find a Rust API or test procedure | **Developers** → product | Each project’s developer guide and instructions for reading its Rust reference. |
 | Check what changed | **Changelog** → product | The `CHANGELOG.md` in the same numbered archive as that product’s guide. |
 
 The [offline browser](https://github.com/robhanlon22/rsAirwindows/tree/main/manual)
-uses the same editorial data. Shipping new text in Consolidated’s offline
-browser requires updating that app’s rsAirwindows dependency.
+uses the same editorial data. To ship new text in Consolidated’s offline
+browser, update the app’s dependency on the project that supplies the
+entry, rsAirwindows or rsAirwindowsPlus.
 
 The [catalog build](scripts/catalog.mjs) copies the light and dark app icons
 from `packaging/` in rsAirwindows and `app/` in each standalone app.
@@ -79,15 +81,16 @@ in the product that ships it.
 
 ### Check one product
 
-The product workflows pin the [guide check](.github/actions/check-guides/action.yml)
-to a reviewed commit of this repository. It parses each section with the
-site renderer and checks the screenshots without building the catalog.
+The [guide check](.github/actions/check-guides/action.yml) parses each
+section with the site renderer and checks the screenshots without building
+the catalog.
 From this checkout after `npm ci --ignore-scripts`, run the corresponding
 command against the product you edited.
 
 ```sh
 node scripts/check-guides.mjs suite ../rsAirwindows/docs/manual
 node scripts/check-guides.mjs consolidated ../rsAirwindowsConsolidated/docs/manual
+node scripts/check-guides.mjs plus ../rsAirwindowsPlus/docs/manual
 node scripts/check-guides.mjs meter ../rsMeter/docs/manual
 ```
 
@@ -97,8 +100,9 @@ against the published archives.
 
 ### Guide format
 
-Each product ships `docs/manual/start.md`, `developers.md` and `rack.md`.
-Meter also ships `index.md`. Start with a title and a short opening
+The suite, Consolidated and Meter ship `docs/manual/start.md`, `developers.md`
+and `rack.md`. Meter also ships `index.md`. Plus ships `index.md` and
+`developers.md`. Start with a title and a short opening
 paragraph. Keep a blank line between blocks. Use absolute links, local
 fragments and relative image paths. Write explicit section IDs as
 `<h2 id="install">Install a plug-in</h2>` on their own line. A fenced
@@ -118,7 +122,7 @@ steps. Meter’s `<!-- credits -->` supplies its own attribution.
 ## Update a product
 
 Publish a numbered source release in the product repository. The
-[manual workflow](.github/workflows/manual.yml) is scheduled to check all three
+[manual workflow](.github/workflows/manual.yml) is scheduled to check all four
 projects every ten minutes. It combines releases it finds together into one build.
 The [live source list](https://robhanlon22.github.io/rsAirwindows/sources.json)
 records each build number and the SHA-256 of its archive.
@@ -136,12 +140,17 @@ npm run verify
 npm run build
 ```
 
-To test a particular product release, run `npm run pin -- meter 128`,
-then rebuild. Use `suite` or `consolidated` for the other products.
+To try a particular release, run `npm run pin -- plus 5`, then rebuild.
+Version 5 is the first Plus release with a catalog exporter and guides.
+Use `suite`, `consolidated` or `meter` for the other products.
 The [pin command](scripts/pin.mjs) keeps the other selections, or picks
-their latest releases if there is no local file. It checks all three
+their latest releases if there is no local file. It checks all four
 attestations before writing `sources.json`. Git ignores this file.
 Remove it to follow the latest releases again.
+
+To preview current templates with an older three-product `sources.json`,
+run `npm run pin -- plus 5` to add Plus before verification. To reproduce
+that older manual exactly, use its own release tag and original source list.
 
 ### Check the result
 
@@ -152,8 +161,8 @@ Remove it to follow the latest releases again.
    the desk image, build command and launch command.
 3. Search for `schematic` with **Search notes** on. Open a result and
    expand the Airwindopedia entry. Try `ribbon` to find the Meter guide.
-   In **Developers**, select each product and follow its Rust API link.
-   In **Changelog**, check the same three products against their releases.
+   In **Developers**, check how to open each product’s Rust reference.
+   In **Changelog**, check all four products against their releases.
 4. At 320, 360, 768, and 1,440 pixels wide, reload each product with
    JavaScript disabled and again with scripts blocked. Tab to
    **Developers** and follow it. Try a tap. Check that the links fit,
@@ -164,13 +173,17 @@ Remove it to follow the latest releases again.
 6. Switch between products in both themes. The header should stay aligned,
    and the tab icon should match the active product. Open a guide and use
    **On this page** to jump to a section.
+7. Select **Plus** in the directory. Open **SpectralRuin** and check the
+   Tune default of 187.5 Hz. Save it alongside **Mackity**. In **Saved**,
+   check that the suite and Plus have separate build commands and that
+   the instructions for Consolidated include the `plus` feature.
 
 ## Publish
 
 Pull requests require `verify` and CodeQL. A push to this repository’s
 `main` starts a build. Scheduled checks pick up new product releases.
 With unchanged inputs the scheduled check stops before installing
-dependencies. Each build verifies the three archive digests and GitHub
+dependencies. Each build verifies the four archive digests and GitHub
 attestations, tests the site on Linux and runs CodeQL. A lower product
 build number or a different digest for the same number stops publication.
 
@@ -188,7 +201,7 @@ repository’s built-in token. A failed build leaves the previous site online.
 
 Compare the [live manual version](https://robhanlon22.github.io/rsAirwindows/manual.json)
 and [source list](https://robhanlon22.github.io/rsAirwindows/sources.json)
-with the release. Check the three start pages, search and
+with the release. Check all four product guides, search and
 [Rust reference](https://robhanlon22.github.io/rsAirwindows/api/).
 
 GitHub can [delay or disable scheduled runs](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule)

@@ -58,10 +58,34 @@ export async function latestPins() {
   );
 }
 
+export function checkPin(key, pin) {
+  assert(Object.hasOwn(products, key), 'Unknown product ' + key);
+  assert(
+    Number.isSafeInteger(pin?.build) &&
+      pin.build > 0 &&
+      typeof pin.sha256 === 'string' &&
+      /^[a-f0-9]{64}$/.test(pin.sha256),
+    'Expected a numbered source and SHA-256 for ' + key
+  );
+}
+
+// Manuals released before Plus have exactly the other three pins.
+export function checkPins(pins, { allowLegacy = false } = {}) {
+  assert(pins && typeof pins === 'object' && !Array.isArray(pins), 'Expected source pins');
+  for (const key of Object.keys(products)) {
+    if (allowLegacy && key === 'plus' && !Object.hasOwn(pins, key)) continue;
+    checkPin(key, pins[key]);
+  }
+  for (const key of Object.keys(pins)) {
+    assert(Object.hasOwn(products, key), 'Unknown product ' + key);
+  }
+}
+
 export function localPins() {
   return existsSync(lock) ? JSON.parse(readFileSync(lock, 'utf8')) : null;
 }
 
 export function writePins(pins) {
+  checkPins(pins);
   writeFileSync(lock, JSON.stringify(pins, null, 2) + '\n');
 }

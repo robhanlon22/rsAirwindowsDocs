@@ -2,7 +2,7 @@ name: Check product guides
 description: Parse the checked-out product’s guides with the shared manual’s renderer.
 inputs:
   product:
-    description: suite, consolidated or meter
+    description: suite, consolidated, plus or meter
     required: true
 runs:
   using: composite

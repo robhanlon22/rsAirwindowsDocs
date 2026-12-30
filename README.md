@@ -1,7 +1,7 @@
 # rsAirwindowsDocs
 
 The [rsAirwindows manual](https://robhanlon22.github.io/rsAirwindows/)
-covers the individual plug-ins, Consolidated, and Meter. Search by sound
+covers the individual plug-ins, Consolidated, Plus, and Meter. Search by sound
 or control name to find an effect. On its page you can read Chris
 Johnson’s original Airwindopedia entry where available, see what the
 controls change, and find the plug-in in your recording software.
@@ -12,10 +12,13 @@ controls change, and find the plug-in in your recording software.
 - [Consolidated](https://robhanlon22.github.io/rsAirwindows/consolidated/)
   lets you switch effects in one plug-in or try them on a WAV file in
   the standalone app.
+- [Plus](https://robhanlon22.github.io/rsAirwindows/plus/) adds variations
+  on Airwindows effects and original processors such as SpectralRuin.
+  Install them individually or build Consolidated with Plus enabled.
 - [rsMeter](https://robhanlon22.github.io/rsAirwindows/meter/) shows the
   level and attack of a stereo signal as it changes over time.
 
-The projects are independent Rust ports of work by
+The Rust ports build on work by
 [Chris Johnson](https://www.airwindows.com/) and
 [Paul Walker](https://github.com/baconpaul/airwin2rack).
 [Support Chris on Patreon](https://www.patreon.com/airwindows).
@@ -26,8 +29,8 @@ The projects are independent Rust ports of work by
 ## Preview
 
 This repository builds the website. Each product supplies its own
-guides and screenshots. By default, a local build uses the three
-latest numbered source releases.
+guides. By default, a local build uses the latest numbered source release
+of each of the four projects.
 
 Use Node.js 26 with npm, `tar`, [rustup](https://rustup.rs/), and the
 [rsAirwindows build tools](https://github.com/robhanlon22/rsAirwindows#build)
@@ -68,6 +71,7 @@ includes work from [Consolidated](https://github.com/robhanlon22/rsAirwindowsCon
 and [Meter](https://github.com/robhanlon22/rsMeter). The deployed manual
 carries the [suite](https://robhanlon22.github.io/rsAirwindows/LICENSE.txt),
 [Consolidated](https://robhanlon22.github.io/rsAirwindows/consolidated/LICENSE.txt),
+[Plus](https://robhanlon22.github.io/rsAirwindows/plus/LICENSE.txt),
 [Meter](https://robhanlon22.github.io/rsAirwindows/meter/LICENSE.txt),
 [Inter](https://robhanlon22.github.io/rsAirwindows/Inter-LICENSE.txt) and
 [Lucide](https://robhanlon22.github.io/rsAirwindows/Lucide-LICENSE.txt) notices.

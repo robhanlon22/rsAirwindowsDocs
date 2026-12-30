@@ -69,11 +69,28 @@ const routing =
       rsync, and zstd. Set <code>RACK_DIR</code> to the extracted SDK directory containing{' '}
       <code>plugin.mk</code>. Adjust the first line to match its location.
     </p>
+    {edition === 'consolidated' && (
+      <p>Choose one build. For the standard module, run these commands.</p>
+    )}
     <Copy
       command={
         'export RACK_DIR="$HOME/Rack-SDK"\ncargo xtask package rack\ncargo xtask verify rack'
       }
     />
+    {edition === 'consolidated' && (
+      <>
+        <p>
+          For the module with <a href={product('plus').url()}>Plus</a>, use these commands instead.
+          Install this build to reopen a patch that uses a Plus effect.
+        </p>
+        <Copy
+          command={
+            'export RACK_DIR="$HOME/Rack-SDK"\ncargo xtask-plus package rack\ncargo xtask-plus verify rack'
+          }
+          label="Copy Plus module commands"
+        />
+      </>
+    )}
     <p>
       The build generates <code>plugin.json</code> and writes a <code>.vcvplugin</code> to{' '}
       <code>dist/</code>. The <a href="https://vcvrack.com/manual/Manifest">Rack manifest</a> and

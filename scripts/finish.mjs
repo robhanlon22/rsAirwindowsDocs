@@ -475,6 +475,16 @@ function inspect(path) {
     assert(links.includes(suiteRepo + 'Plus/releases/latest'), 'Missing Plus source release');
   } else if (guide === 'plus/developers/') {
     assert(links.includes(root.pathname + 'api/airwindows_plus/'), 'Missing Plus Rust API link');
+  } else if (guide === 'consolidated/start/') {
+    assert(
+      links.includes('#copy') && anchors.has('copy'),
+      'Missing install path for existing builds'
+    );
+    for (const suffix of ['', ' app', ' --i686']) {
+      assert(html.includes('<code>cargo xtask-plus package' + suffix + '</code>'), path);
+    }
+  } else if (guide === 'consolidated/rack/') {
+    assert(html.includes('cargo xtask-plus package rack\ncargo xtask-plus verify rack'), path);
   }
   if (path.endsWith('/start/index.html') || guide === 'plus/') {
     checkBuildCommands(path, document);

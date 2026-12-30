@@ -49,10 +49,16 @@ const suite = key === 'suite';
 {!suite && (
   <>
     <p>
-      Use this command for the standalone app. If you only need the plug-in, skip to the{' '}
-      <a href="#install">plug-in build command</a>.
+      Use this command for the standalone app. To build the app and plug-ins together, go to{' '}
+      <a href="#install">Install a plug-in</a>.
     </p>
     <Copy command="cargo xtask package app" />
+    {key === 'consolidated' && (
+      <p>
+        To include <a href={product('plus').url('#consolidated')}>Plus</a>, use{' '}
+        <code>cargo xtask-plus package app</code> instead.
+      </p>
+    )}
     <p>
       The finished app is in <code>dist/</code>.
     </p>

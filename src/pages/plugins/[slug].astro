@@ -212,9 +212,9 @@ function value(text: string, p: Entry['params'][number]) {
             </ul>
           </details>
         )}
-        {!test && (
+        {!test && e.guide && (
           <details>
-            <summary>Operating notes and examples</summary>
+            <summary>Operating notes</summary>
           <p>
             {e.guide.split(/(\brs[A-Za-z0-9]+\b)/g).map((word) => {
               const target = mention(word);

@@ -11,8 +11,7 @@ const { key, name, source } = product(Astro.props.edition);
   <>
     {key === 'consolidated' && (
       <p>
-        Already built Consolidated? <a href="#copy">Copy the plug-ins</a>. Otherwise, choose one
-        build. The standard and Plus versions use the same filenames and plug-in IDs.
+        Standard and Plus builds share filenames and plug-in IDs. Install one; see <a href="#copy">paths</a>.
       </p>
     )}
     <p>
@@ -41,8 +40,7 @@ const { key, name, source } = product(Astro.props.edition);
 )}
 <h3>macOS</h3>
 <p>
-  In Finder, press <strong>Shift–Command–G</strong> and paste the path. Local builds use ad hoc
-  signatures without notarization.
+  Local builds use ad hoc signatures without notarization.
 </p>
 <ul>
   <li>

@@ -1,36 +1,18 @@
 # rsAirwindowsDocs
 
-The [rsAirwindows manual](https://robhanlon22.github.io/rsAirwindows/)
-covers the individual plug-ins, Consolidated, Plus, and Meter. Search by sound
-or control name to find an effect. On its page you can read Chris
-Johnson’s original Airwindopedia entry where available, see what the
-controls change, and find the plug-in in your recording software.
+Source for the [rsAirwindows manual](https://robhanlon22.github.io/rsAirwindows/): Astro site, effect directory, search and Rust API documentation. Product guides and catalog data are imported from numbered source releases.
 
-- [Individual plug-ins](https://robhanlon22.github.io/rsAirwindows/start/)
-  put each effect in your recording software’s plug-in list. You can
-  chain several on a track and automate them separately.
-- [Consolidated](https://robhanlon22.github.io/rsAirwindows/consolidated/)
-  lets you switch effects in one plug-in or try them on a WAV file in
-  the standalone app.
-- [Plus](https://robhanlon22.github.io/rsAirwindows/plus/) adds variations
-  on Airwindows effects and original processors such as SpectralRuin.
-  Install them individually or build Consolidated with Plus enabled.
-- [rsMeter](https://robhanlon22.github.io/rsAirwindows/meter/) shows the
-  level and attack of a stereo signal as it changes over time.
-
-The Rust ports build on work by
-[Chris Johnson](https://www.airwindows.com/) and
-[Paul Walker](https://github.com/baconpaul/airwin2rack).
-[Support Chris on Patreon](https://www.patreon.com/airwindows).
+| Project | Reference |
+| --- | --- |
+| [rsAirwindows](https://github.com/robhanlon22/rsAirwindows) | [Individual effects](https://robhanlon22.github.io/rsAirwindows/start/) |
+| [rsAirwindowsConsolidated](https://github.com/robhanlon22/rsAirwindowsConsolidated) | [Consolidated](https://robhanlon22.github.io/rsAirwindows/consolidated/) |
+| [rsAirwindowsPlus](https://github.com/robhanlon22/rsAirwindowsPlus) | [Plus](https://robhanlon22.github.io/rsAirwindows/plus/) |
+| [rsMeter](https://github.com/robhanlon22/rsMeter) | [Meter](https://robhanlon22.github.io/rsAirwindows/meter/) |
 
 [Preview](#preview) · [Contributing](CONTRIBUTING.md) ·
 [Manual releases](https://github.com/robhanlon22/rsAirwindowsDocs/releases)
 
 ## Preview
-
-This repository builds the website. Each product supplies its own
-guides. By default, a local build uses the latest numbered source release
-of each of the four projects.
 
 Use Node.js 26 with npm, `tar`, [rustup](https://rustup.rs/), and the
 [rsAirwindows build tools](https://github.com/robhanlon22/rsAirwindows#build)
@@ -65,6 +47,8 @@ repository publishes the verified site to GitHub Pages. See the
 or [check a deployment](CONTRIBUTING.md#publish).
 
 ## Credits
+
+The Rust ports build on work by [Chris Johnson](https://www.airwindows.com/) and [Paul Walker](https://github.com/baconpaul/airwin2rack). [Support Chris on Patreon](https://www.patreon.com/airwindows).
 
 The original [shared site](https://github.com/robhanlon22/rsAirwindows/tree/2b1f086e08590dacb9fe4c840e0261e5e5f67597/site)
 includes work from [Consolidated](https://github.com/robhanlon22/rsAirwindowsConsolidated)

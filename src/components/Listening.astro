@@ -1,6 +1,5 @@
 ---
 import Copy from './Copy.astro';
-import { product } from '../lib/products';
 import { build } from '../lib/commands';
 import { mention, page } from '../lib/manual';
 function plugin(name: string) {
@@ -15,12 +14,9 @@ const stages = [
 ];
 ---
 
-<h2 id="listen">Listen for changes in attack and bass</h2>
+<h2 id="listen">Slew and saturation comparison</h2>
 <p>
-  Try Slew4 to soften a sharp attack or Mackity to change the weight of a bass line. In{' '}
-  <a href={product('consolidated').url('#browser')}>Consolidated</a>, choose{' '}
-  <strong>All effects</strong> and search by name. For individual plug-ins, build and{' '}
-  <a href="#install">install</a> both effects. Match levels before comparing with bypass.
+  Two reference effects for comparison; match bypass level.
 </p>
 <Copy command={build(['rsSlew4', 'rsMackity'])} />
 <ul>
@@ -41,15 +37,14 @@ const stages = [
   is given. Bipolar percentages read 0% at the center. For gain, 0 dB is unity and −∞ dB is silence.
 </p>
 
-<h2 id="console">Mix through Console8</h2>
+<h2 id="console">Console8 routing</h2>
 <p>
   Console8 processes each track before it reaches the mix and again where the tracks meet. Use
   Console8Lite if the tracks go straight to the mix bus, or the full Console8 if they pass through
   groups. In Consolidated, use a separate copy for each plug-in in the path.
 </p>
 <p>
-  Start with a kick, bass, and hi-hat on separate tracks. Set the faders in your recording software
-  to 0 dB. On plug-ins with a <strong>Fader</strong> control, leave it at 50% to start.
+  Host faders at unity; plug-in <strong>Fader</strong> at 50%.
 </p>
 <h3>Tracks straight to the mix bus</h3>
 <p>

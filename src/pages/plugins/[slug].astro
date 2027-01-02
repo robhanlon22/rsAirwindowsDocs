@@ -65,15 +65,21 @@ function value(text: string, p: Entry['params'][number]) {
     </header>
     <div class="detail">
       <div class="reading">
+        {test && (
+          <section>
+            <h2>Offline test</h2>
+            <p>
+              {e.guide.split(/(\brs[A-Za-z0-9]+\b)/g).map((word) => {
+                const target = mention(word);
+                if (!target) return word;
+                return target === e ? e.name : <a href={page(target)}>{target.name}</a>;
+              })}
+            </p>
+          </section>
+        )}
         <section>
-          <h2>{test ? 'Offline test' : 'What to listen for'}</h2>
-          <p>
-            {e.guide.split(/(\brs[A-Za-z0-9]+\b)/g).map((word) => {
-              const target = mention(word);
-              if (!target) return word;
-              return target === e ? e.name : <a href={page(target)}>{target.name}</a>;
-            })}
-          </p>
+          <h2>How it works</h2>
+          <p>{e.signalPath}</p>
         </section>
         {e.article && (
           <section class="original" id="airwindopedia">
@@ -144,8 +150,7 @@ function value(text: string, p: Entry['params'][number]) {
             </table>
           ) : (
             <p>
-              This effect has no controls of its own. In Consolidated, use <strong>Input</strong>{' '}
-              and <strong>Output</strong> to match the level with bypass.
+              No processor-specific controls.
             </p>
           )}
         </section>
@@ -197,10 +202,6 @@ function value(text: string, p: Entry['params'][number]) {
             </ul>
           </section>
         )}
-        <section>
-          <h2>How it works</h2>
-          <p>{e.signalPath}</p>
-        </section>
         {e.changes.length > 0 && (
           <details class="changes">
             <summary>Differences from {e.parent ?? 'Airwindows'}</summary>
@@ -209,6 +210,18 @@ function value(text: string, p: Entry['params'][number]) {
                 <li>{note}</li>
               ))}
             </ul>
+          </details>
+        )}
+        {!test && (
+          <details>
+            <summary>Operating notes and examples</summary>
+          <p>
+            {e.guide.split(/(\brs[A-Za-z0-9]+\b)/g).map((word) => {
+              const target = mention(word);
+              if (!target) return word;
+              return target === e ? e.name : <a href={page(target)}>{target.name}</a>;
+            })}
+          </p>
           </details>
         )}
       </div>

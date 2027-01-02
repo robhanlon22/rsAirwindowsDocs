@@ -10,12 +10,12 @@ const suite = key === 'suite';
 
 <h2 id="download">Get the source</h2>
 <p>
-  You build {name} on your computer. Download <code>{name}-N.tar.gz</code> from the{' '}
+  Download <code>{name}-N.tar.gz</code> from the{' '}
   <a href={repo + '/releases/latest'}>latest source release</a> and extract it. <code>N</code> is
   this project’s build number.
 </p>
 <p>
-  If you prefer Git, clone the <a href={repo}>repository</a> instead. A Git checkout or GitHub’s
+  Alternatively, clone the <a href={repo}>repository</a> instead. A Git checkout or GitHub’s
   automatic source archive reports build <code>0</code>.
 </p>
 <Copy command={`git clone ${repo}.git\ncd ${name}`} label="Copy Git commands" />
@@ -43,13 +43,12 @@ const suite = key === 'suite';
   </li>
 </ul>
 <p>
-  Open a terminal in the source folder that contains <code>Cargo.toml</code>. The first build
-  downloads the libraries it needs.
+  Run commands from the workspace root.
 </p>
 {!suite && (
   <>
     <p>
-      Use this command for the standalone app. To build the app and plug-ins together, go to{' '}
+      Standalone app. For desktop plug-ins, see{' '}
       <a href="#install">Install a plug-in</a>.
     </p>
     <Copy command="cargo xtask package app" />
